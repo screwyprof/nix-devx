@@ -72,12 +72,6 @@
       }/share/vscode/extensions";
     };
 
-  # A self-hosted GitHub Actions runner as a home-manager module, for a devbox cage's session flake.
-  #
-  #   inputs.nix-devx.lib.githubRunnerHomeModule { inherit pkgs; url = "https://github.com/o/r"; name = "x"; labels = [ … ]; }
-  #     -> a module declaring `systemd.user.services.github-runner`
-  flake.lib.githubRunnerHomeModule = import ./devbox/_github-runner.nix;
-
   flake.templates = {
     minimal = {
       path = ./../templates/minimal;
