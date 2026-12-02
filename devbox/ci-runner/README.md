@@ -7,7 +7,7 @@ provision by hand.
 Point the project at it once. `--flake` is persisted, so every later bare `up` reuses it:
 
 ```
-devbox sandbox up ci-runner --flake /work/projects/ci-runner/session
+devbox up ci-runner --flake /work/projects/ci-runner/session
 ```
 
 (The `session/` tree is `root:root` on the node and reaches the cage **read-only** at
@@ -24,9 +24,9 @@ So a token is needed only on **first registration**, or after a deliberate re-re
 
 ### 1. Mint a registration token
 
-It has a **~1 hour TTL** and is single-use. This needs the operator's own GitHub credential — the
-delivered fine-grained PAT is scoped to `screwyprof/devbox` with Actions read only and **cannot** mint
-one:
+It has a **~1 hour TTL** and is single-use. Mint it with the operator's own GitHub credential, never
+the delivered fine-grained PAT — minting needs `Administration: write`, which no cage-delivered token
+should hold:
 
 ```
 gh api -X POST repos/screwyprof/devbox/actions/runners/registration-token --jq .token
@@ -42,9 +42,9 @@ env -u GH_TOKEN GH_CONFIG_DIR=/home/happygopher.guest/.config/gh \
 ### 2. Stage it as a devbox secret
 
 ```
-devbox sandbox secret set  GH_RUNNER_REGISTRATION_TOKEN      # reads the VALUE from stdin
-devbox sandbox secret ref  ci-runner GH_RUNNER_REGISTRATION_TOKEN
-devbox sandbox down ci-runner && devbox sandbox up ci-runner  # refs take effect on the next up
+devbox secret set  GH_RUNNER_REGISTRATION_TOKEN      # reads the VALUE from stdin
+devbox secret ref  ci-runner GH_RUNNER_REGISTRATION_TOKEN
+devbox down ci-runner && devbox up ci-runner  # refs take effect on the next up
 ```
 
 `up` stages it at `/run/devbox/secrets/GH_RUNNER_REGISTRATION_TOKEN`, `0440 root:dev`, which is the path
@@ -54,7 +54,7 @@ node and deliberately never bound into a cage.
 ### 3. Check it took
 
 ```
-devbox sandbox ssh ci-runner -- systemctl --user is-active github-runner.service
+devbox ssh ci-runner -- systemctl --user is-active github-runner.service
 env -u GH_TOKEN GH_CONFIG_DIR=/home/happygopher.guest/.config/gh \
   gh api repos/screwyprof/devbox/actions/runners --jq '.runners[] | "\(.name)=\(.status)"'
 ```
@@ -64,7 +64,7 @@ env -u GH_TOKEN GH_CONFIG_DIR=/home/happygopher.guest/.config/gh \
 The token is spent and expired within the hour. Leaving it staged serves nothing:
 
 ```
-devbox sandbox secret unref ci-runner GH_RUNNER_REGISTRATION_TOKEN
+devbox secret unref ci-runner GH_RUNNER_REGISTRATION_TOKEN
 ```
 
 **Why a registration token and not a PAT.** `--ephemeral` (deregister after each job) would need an
@@ -78,7 +78,7 @@ the worst a leak buys is registering another runner for one hour.
 Delete the state and repeat the steps above:
 
 ```
-devbox sandbox ssh ci-runner -- rm -f ~/.local/share/github-runner/.runner \
+devbox ssh ci-runner -- rm -f ~/.local/share/github-runner/.runner \
                                       ~/.local/share/github-runner/.credentials
 ```
 
