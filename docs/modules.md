@@ -80,11 +80,18 @@ nix-devx provides flake-parts modules for development environments.
 |--------|------|---------|-------------|
 | `enable` | bool | false | Enable Claude Code |
 | `dangerouslySkipPermissions` | bool | false | Skip permission checks |
+| `tokenFile` | string or null | null | File to read `CLAUDE_CODE_OAUTH_TOKEN` from when `claude` starts |
 
 **Provides:**
 - `packages.claude-wrapper`
 - `ai.claude.devShell` - respects `dangerouslySkipPermissions`
 - `ai.claude.devShellUnrestricted` - always skips permissions
+
+**Outside a shell:** `nix-devx.lib.mkClaude { inherit pkgs; tokenFile = "…"; }` returns the same wrapper as a
+package, for home-manager.
+
+**Token:** `tokenFile` is a string, never a nix path (a path would copy the token into the store). Only
+`claude` and its children see the token, and one already in the environment wins.
 
 **Config directory:** set `CLAUDE_CONFIG_DIR` in the environment (a project's `.envrc` is the usual
 place). The module does not set it — unset means Claude uses its own `~/.claude`. It also writes

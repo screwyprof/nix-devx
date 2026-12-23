@@ -1,0 +1,62 @@
+#!/usr/bin/env bats
+
+# `lib.mkClaude` is the one claude definition, so its contract is tested against a fake `claude` that prints
+# what it was given — no unfree download, no network.
+
+setup() {
+  bats_load_library bats-support
+  bats_load_library bats-assert
+
+  FLAKE_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
+  TOKEN_FILE="$BATS_TEST_TMPDIR/token"
+  echo "from-file" > "$TOKEN_FILE"
+  cat > "$BATS_TEST_TMPDIR/fake-claude" <<'SH'
+echo "token=${CLAUDE_CODE_OAUTH_TOKEN-unset} telemetry=${DISABLE_TELEMETRY-unset} args=$*"
+SH
+  unset CLAUDE_CODE_OAUTH_TOKEN DISABLE_TELEMETRY
+}
+
+# mk_claude <extra mkClaude args> -> path of the built wrapper
+mk_claude() {
+  nix build --impure --no-link --print-out-paths --expr "
+    let
+      flake = builtins.getFlake \"git+file://$FLAKE_ROOT\";
+      pkgs = import flake.inputs.nixpkgs { };
+    in
+    flake.lib.mkClaude {
+      inherit pkgs;
+      package = pkgs.writeShellScriptBin \"claude\" (builtins.readFile $BATS_TEST_TMPDIR/fake-claude);
+      $1
+    }"
+}
+
+@test "mkClaude reads the token file at run time" {
+  claude="$(mk_claude "tokenFile = \"$TOKEN_FILE\";")/bin/claude"
+
+  run "$claude" hi
+  assert_output "token=from-file telemetry=1 args=hi"
+
+  echo "rotated" > "$TOKEN_FILE"
+  run "$claude" hi
+  assert_output "token=rotated telemetry=1 args=hi"
+}
+
+@test "mkClaude prefers a token already in the environment" {
+  claude="$(mk_claude "tokenFile = \"$TOKEN_FILE\";")/bin/claude"
+
+  CLAUDE_CODE_OAUTH_TOKEN=from-env run "$claude"
+  assert_output "token=from-env telemetry=1 args="
+}
+
+@test "mkClaude leaves the token unset when the file is missing or not configured" {
+  run "$(mk_claude "tokenFile = \"$TOKEN_FILE.missing\";")/bin/claude"
+  assert_output "token=unset telemetry=1 args="
+
+  run "$(mk_claude "")/bin/claude"
+  assert_output "token=unset telemetry=1 args="
+}
+
+@test "mkClaude skips permissions only when asked" {
+  run "$(mk_claude "skipPermissions = true;")/bin/claude" hi
+  assert_output "token=unset telemetry=1 args=--dangerously-skip-permissions hi"
+}

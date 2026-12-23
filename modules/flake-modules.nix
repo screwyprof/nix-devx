@@ -18,6 +18,11 @@
     editors-vscode = import ./editors/vscode.nix;
   };
 
+  # The claude wrapper the `ai-claude` shells run, for a consumer with no shell — a home-manager config.
+  #
+  #   inputs.nix-devx.lib.mkClaude { inherit pkgs; tokenFile = "…"; }  ->  a package providing `claude`
+  flake.lib.mkClaude = import ./ai/_mk-claude.nix { inherit (inputs) nixpkgs-master; };
+
   # The same language -> extension table the vscode adapter uses, exposed for consumers that have no
   # shell eval to hang it off — a home-manager config choosing extensions for a laptop, or a devbox
   # session flake composing a per-project set. Takes pkgs, returns { go, rust, nix } lists.
