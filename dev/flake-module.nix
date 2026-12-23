@@ -1,5 +1,6 @@
 {
   inputs,
+  flake-parts-lib,
   config,
   lib,
   self,
@@ -11,7 +12,7 @@
     ../modules/languages/nix.nix
     ../modules/languages/rust.nix
     ../modules/languages/go.nix
-    ../modules/ai/claude.nix
+    (flake-parts-lib.importApply ../modules/ai/_claude.nix { inherit (inputs) nixpkgs-master; })
 
     # Dev-only external modules
     inputs.git-hooks.flakeModule

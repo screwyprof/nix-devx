@@ -1,3 +1,6 @@
+# Applied with nix-devx's OWN `nixpkgs-master` (see flake-modules.nix), so the default claude-code comes from
+# nixpkgs master whichever flake imports this module. `_`-prefixed so import-tree does not load it raw.
+{ nixpkgs-master }:
 { lib, flake-parts-lib, ... }:
 let
   inherit (lib)
@@ -60,7 +63,12 @@ let
 in
 {
   options.perSystem = flake-parts-lib.mkPerSystemOption (
-    { config, pkgs, ... }:
+    {
+      config,
+      pkgs,
+      system,
+      ...
+    }:
     let
       cfg = config.ai.claude;
 
@@ -96,13 +104,19 @@ in
         # `inputs.nixpkgs.follows`, so a manifest vendored here always meets a nixpkgs of a different
         # era, and the mismatch cannot fail at eval — only in installPhase, on their lock bump.
         #
-        # The pin also bought nothing anymore: nixpkgs' update.sh follows the `latest` channel.
-        # If a future lag justifies pinning, set this option in the CONSUMER, where the manifest and the
-        # nixpkgs reading it are locked together.
+        # What runs ahead of the channel instead: the WHOLE package from nixpkgs master, evaluated against
+        # master's own nixpkgs — so the manifest and the nixpkgs reading it are always locked together,
+        # which is exactly what the vendored manifest could not guarantee. The channel lags master by a
+        # day or two, and by much longer when Hydra stalls (2026-12-23: unstable had 2.1.347 while Opus 5.6
+        # needed 2.1.354). It moves when nix-devx's lock does; a consumer can still set its own package.
         package = mkOption {
           type = types.package;
-          default = pkgs.claude-code;
-          defaultText = lib.literalExpression "pkgs.claude-code";
+          default =
+            (import nixpkgs-master {
+              inherit system;
+              config.allowUnfree = true;
+            }).claude-code;
+          defaultText = lib.literalExpression "nixpkgs master's claude-code";
           description = "The claude-code package the wrapper and both devShells run.";
         };
 
