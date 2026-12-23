@@ -10,30 +10,16 @@ let
     types
     ;
 
-  # Claude reads these as SET-OR-NOT, not as a value: per the environment variable reference, "any
-  # non-empty value including `0` turns the behavior on, and you turn the behavior off by unsetting the
-  # variable". So a flag is either exported as `1` or absent — a rendered boolean cannot express "off".
-  # The mapping layer this replaces rendered a nix `false` as the STRING "0", so every boolean it exposed
-  # was inert (`telemetry.disable = false` could not re-enable telemetry) and `CLAUDE_CODE_ENABLE_TELEMETRY`
-  # inverted its own meaning. Measured in a live shell before removal: all six exported as `0`.
-  #
-  # Delivered by shellHook rather than mkShell's `env`, which looks like the tidier home and is WRONG here:
-  # both consumers compose this shell with `inputsFrom = [ config.ai.claude.devShell ]`, and mkShell merges
-  # `shellHook` (an explicit `catAttrs "shellHook"`) while dropping `env`. Measured — with the flags in
-  # `env` the banner still printed in the outer shell while every variable read `<unset>`.
+  mkClaude = import ./_mk-claude.nix { inherit nixpkgs-master; };
+
+  # The settings go through shellHook, not mkShell's `env`: consumers compose this shell with `inputsFrom`,
+  # which merges `shellHook` but drops `env`. The token is NOT here — only the wrapper loads it.
   #
   # `$HOME/.claude` is Claude's OWN default, so the module does not export CLAUDE_CONFIG_DIR — it only
   # resolves one to seed. An external `export CLAUDE_CONFIG_DIR=…` (what devbox does per project, and the
   # supported way to get per-project config) therefore wins by simply being what Claude reads.
   claudeShellHook = ''
-    export DISABLE_TELEMETRY=1
-    export DISABLE_ERROR_REPORTING=1
-    export DISABLE_AUTOUPDATER=1
-    export DISABLE_INSTALLATION_CHECKS=1
-    export CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1
-    export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
-    export CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL=1
-
+    ${import ./_claude-settings.nix}
     # WRITES ONLY WHERE IT HAS BEEN TOLD TO. Entering a devShell must not create or seed state in the
     # user's real home — before this, an unset CLAUDE_CONFIG_DIR defaulted to `$HOME/.claude` and the
     # hook did `mkdir -p` + wrote `.claude.json` there, so merely entering the shell side-effected the
@@ -72,19 +58,11 @@ in
     let
       cfg = config.ai.claude;
 
-      # ONE body, because the two behaviours differ by a single flag. Before this there were three
-      # wrapper bodies for two behaviours, and `cfg.package` appeared in five places — the pairing is
-      # what made that a hazard rather than clutter: inside each wrapper `runtimeInputs` puts a `claude`
-      # on PATH while the `exec` names an absolute store path, so touching one and not the other yields a
-      # shell where `claude` and whatever resolves it off PATH are DIFFERENT builds, with no error.
-      mkClaude =
+      wrap =
         skipPermissions:
-        pkgs.writeShellApplication {
-          name = "claude";
-          runtimeInputs = [ cfg.package ];
-          text = ''
-            exec ${cfg.package}/bin/claude ${lib.optionalString skipPermissions "--dangerously-skip-permissions "}"$@"
-          '';
+        mkClaude {
+          inherit pkgs skipPermissions;
+          inherit (cfg) package tokenFile;
         };
     in
     {
@@ -120,6 +98,13 @@ in
           description = "The claude-code package the wrapper and both devShells run.";
         };
 
+        tokenFile = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          example = "$HOME/.config/sops-nix/secrets/claude_oauth_token";
+          description = "File the wrapper reads CLAUDE_CODE_OAUTH_TOKEN from at run time, unless it is already set.";
+        };
+
         devShell = mkOption {
           type = types.package;
           readOnly = true;
@@ -135,7 +120,7 @@ in
 
       config = mkIf cfg.enable {
         # Main wrapper respects the dangerouslySkipPermissions config
-        packages.claude-wrapper = mkClaude cfg.dangerouslySkipPermissions;
+        packages.claude-wrapper = wrap cfg.dangerouslySkipPermissions;
 
         # Main devShell - respects dangerouslySkipPermissions config
         ai.claude.devShell = pkgs.mkShellNoCC {
@@ -152,7 +137,7 @@ in
         ai.claude.devShellUnrestricted = pkgs.mkShellNoCC {
           nativeBuildInputs = with pkgs; [
             nodejs
-            (mkClaude true)
+            (wrap true)
           ];
 
           shellHook = claudeShellHook;
