@@ -71,7 +71,7 @@
             runnerRoot = "%h/.local/share/github-runner";
 
             # The staged path for a REFERENCED secret: `0440 root:dev`, in-cage, written by `up`.
-            # Wiring is `devbox sandbox secret ref ci-runner GH_RUNNER_REGISTRATION_TOKEN` — see README.
+            # Wiring is `devbox secret ref ci-runner GH_RUNNER_REGISTRATION_TOKEN` — see README.
             tokenFile = "/run/devbox/secrets/GH_RUNNER_REGISTRATION_TOKEN";
 
             # A systemd USER unit inherits NO usable PATH, and this list is not decoration. PAM

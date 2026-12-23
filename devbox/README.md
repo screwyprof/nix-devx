@@ -7,7 +7,7 @@ project's home:
 flake.devbox.<system>.home = <operator home>.extendModules { modules = [ … ]; }).activationPackage;
 ```
 
-devbox builds that attribute at every `sandbox up`, activates it in the cage, and plants a node-side
+devbox builds that attribute at every `up`, activates it in the cage, and plants a node-side
 gcroot for it (`cage-home-<slug>`). That gcroot is why a session flake belongs in a repo rather than
 in a script: **a cage cannot root its own closure**, so anything it installs by hand is collectable,
 and a `nix-collect-garbage` turns it into `203/EXEC` at the next start.
@@ -29,8 +29,8 @@ hand-edit:
 sudo mkdir -p /work/projects/<name>/session
 sudo install -o root -g root -m 644 <this dir>/<name>/flake.nix <this dir>/<name>/flake.lock \
   /work/projects/<name>/session/
-devbox sandbox down <name>
-devbox sandbox up <name> --flake /work/projects/<name>/session
+devbox down <name>
+devbox up <name> --flake /work/projects/<name>/session
 ```
 
 `install` rather than `cp`, because the modes are DECLARED: the tree must end up `root:root` for the
