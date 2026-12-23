@@ -12,12 +12,14 @@ let
 
   mkClaude = import ./_mk-claude.nix { inherit nixpkgs-master; };
 
-  # Settings live in the wrapper (./_mk-claude.nix); this hook only seeds a config dir and prints the banner.
+  # The settings go through shellHook, not mkShell's `env`: consumers compose this shell with `inputsFrom`,
+  # which merges `shellHook` but drops `env`. The token is NOT here — only the wrapper loads it.
   #
   # `$HOME/.claude` is Claude's OWN default, so the module does not export CLAUDE_CONFIG_DIR — it only
   # resolves one to seed. An external `export CLAUDE_CONFIG_DIR=…` (what devbox does per project, and the
   # supported way to get per-project config) therefore wins by simply being what Claude reads.
   claudeShellHook = ''
+    ${import ./_claude-settings.nix}
     # WRITES ONLY WHERE IT HAS BEEN TOLD TO. Entering a devShell must not create or seed state in the
     # user's real home — before this, an unset CLAUDE_CONFIG_DIR defaulted to `$HOME/.claude` and the
     # hook did `mkdir -p` + wrote `.claude.json` there, so merely entering the shell side-effected the

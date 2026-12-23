@@ -60,3 +60,27 @@ mk_claude() {
   run "$(mk_claude "skipPermissions = true;")/bin/claude" hi
   assert_output "token=unset telemetry=1 args=--dangerously-skip-permissions hi"
 }
+
+@test "mkClaude ignores an empty or unreadable token file" {
+  claude="$(mk_claude "tokenFile = \"$TOKEN_FILE\";")/bin/claude"
+
+  : > "$TOKEN_FILE"
+  run "$claude"
+  assert_output "token=unset telemetry=1 args="
+
+  echo "secret" > "$TOKEN_FILE"
+  chmod 000 "$TOKEN_FILE"
+  run "$claude"
+  assert_output "token=unset telemetry=1 args="
+}
+
+# The VS Code extension runs its own bundled claude, not the wrapper, so the shell must carry the settings too.
+@test "the claude devShell exports the same settings as the wrapper" {
+  settings() { grep -oE 'export (DISABLE|CLAUDE_CODE)_[A-Z_]+=1' | sort; }
+
+  wrapper="$(settings < "$(mk_claude "")/bin/claude")"
+  hook="$(nix eval --raw "path:$FLAKE_ROOT?dir=shells/claude#devShells.$(nix eval --impure --raw --expr builtins.currentSystem).default.shellHook" --no-write-lock-file | settings)"
+
+  assert [ -n "$wrapper" ]
+  assert_equal "$hook" "$wrapper"
+}

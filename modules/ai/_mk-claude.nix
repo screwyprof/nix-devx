@@ -23,19 +23,11 @@ assert lib.assertMsg (
 pkgs.writeShellApplication {
   name = "claude";
   text = ''
-    # SET-OR-NOT flags: any non-empty value, `0` included, turns them on, so "off" means leaving them out.
-    export DISABLE_TELEMETRY=1
-    export DISABLE_ERROR_REPORTING=1
-    export DISABLE_AUTOUPDATER=1
-    export DISABLE_INSTALLATION_CHECKS=1
-    export CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1
-    export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
-    export CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL=1
-
+    ${import ./_claude-settings.nix}
   ''
   + lib.optionalString (tokenFile != null) ''
     # Exported here, not by the shell, so only claude and its children see it.
-    if [ -z "''${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && [ -r "${tokenFile}" ]; then
+    if [ -z "''${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && [ -r "${tokenFile}" ] && [ -s "${tokenFile}" ]; then
       CLAUDE_CODE_OAUTH_TOKEN="$(<"${tokenFile}")"
       export CLAUDE_CODE_OAUTH_TOKEN
     fi
