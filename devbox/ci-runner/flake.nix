@@ -22,7 +22,7 @@
     };
     # The operator's own config, by LOCKED REF — this flake extends it and hands devbox a finished home.
     operator = {
-      url = "github:screwyprof/nix-config/89c8d0fa9dbf4b222d326c7754b67bc4adc69ced";
+      url = "github:screwyprof/nix-config/f3c1a2254ca13522f7c00350fd6c5c5097fc35d4";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.import-tree.follows = "nix-devx/import-tree";
