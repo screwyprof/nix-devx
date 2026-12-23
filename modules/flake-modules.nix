@@ -1,11 +1,17 @@
-{ lib, self, ... }:
+{
+  lib,
+  self,
+  inputs,
+  flake-parts-lib,
+  ...
+}:
 {
   flake.flakeModules = {
     languages-go = import ./languages/go.nix;
     languages-rust = import ./languages/rust.nix;
     languages-nix = import ./languages/nix.nix;
     ai-bmad-method = import ./ai/bmad-method.nix;
-    ai-claude = import ./ai/claude.nix;
+    ai-claude = flake-parts-lib.importApply ./ai/_claude.nix { inherit (inputs) nixpkgs-master; };
     # Editor ADAPTERS: one per editor, mapping this repo's language facts onto that editor's packaging.
     # Kept out of the language modules so adding Helix/Emacs/Zed is one new file, not an option in every
     # language module (N + M, not N x M).
