@@ -75,6 +75,48 @@ nix-devx provides flake-parts modules for development environments.
 
 ---
 
+### languages-haskell
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `enable` | bool | false | Enable Haskell tooling |
+
+**Provides:** `languages.haskell.devShell`
+
+**Tools:** ghc, cabal, haskell-language-server
+
+**VS Code:** set `haskell.manageHLS` to `"PATH"`, or the extension downloads its own language server.
+
+---
+
+### languages-scala
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `enable` | bool | false | Enable Scala tooling |
+
+**Provides:** `languages.scala.devShell`
+
+**Tools:** jdk, sbt, scala-cli
+
+**VS Code:** Metals downloads its language server on first use.
+
+---
+
+### languages-ocaml
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `enable` | bool | false | Enable OCaml tooling |
+
+**Provides:** `languages.ocaml.devShell`
+
+**Tools:** ocaml, dune, ocaml-lsp, ocamlformat, a C compiler
+
+**VS Code:** set `ocaml.sandbox` to `{ "kind": "global" }`, so the extension takes its tools from the shell.
+
+---
+
 ## Editor Modules
 
 ### editors-vscode
@@ -96,8 +138,8 @@ languages.go.enable = true;
 editors.vscode.go = "jetbrains";
 ```
 
-**Outside a shell:** `nix-devx.lib.vscodeExtensionsFor pkgs` returns the lists `go`, `goJetbrains`, `rust` and
-`nix`. Take `go` or `goJetbrains`, not both.
+**Outside a shell:** `nix-devx.lib.vscodeExtensionsFor pkgs` returns the lists `go`, `goJetbrains`, `rust`, `nix`,
+`haskell`, `scala` and `ocaml`. Take `go` or `goJetbrains`, not both.
 
 ---
 

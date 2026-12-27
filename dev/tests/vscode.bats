@@ -133,10 +133,9 @@ declared_ids() {
       system = builtins.currentSystem;
       out = f.inputs.flake-parts.lib.mkFlake { inputs = f.inputs // { self = f; }; } {
         systems = [ system ];
-        imports = [ f.flakeModules.languages-go f.flakeModules.editors-vscode ];
+        imports = [ f.flakeModules.editors-vscode ] ++ map (l: f.flakeModules.\"languages-\${l}\") [ \"go\" \"haskell\" \"scala\" \"ocaml\" ];
         perSystem = { config, ... }: {
           _module.args.pkgs = import f.inputs.nixpkgs { inherit system; config.allowUnfree = true; };
-          languages.go.enable = true;
           legacyPackages.ids = map (e: e.vscodeExtUniqueId) config.editors.vscode.extensions;
           $1
         };
@@ -146,7 +145,7 @@ declared_ids() {
 }
 
 @test "Go brings the official extension by default" {
-  run --separate-stderr declared_ids ""
+  run --separate-stderr declared_ids 'languages.go.enable = true;'
   assert_success
   assert_output "mkhl.direnv
 usernamehw.errorlens
@@ -156,7 +155,7 @@ premparihar.gotestexplorer"
 }
 
 @test "choosing JetBrains replaces the official Go extension" {
-  run --separate-stderr declared_ids 'editors.vscode.go = "jetbrains";'
+  run --separate-stderr declared_ids 'languages.go.enable = true; editors.vscode.go = "jetbrains";'
   assert_success
   assert_output "mkhl.direnv
 usernamehw.errorlens
@@ -174,4 +173,16 @@ premparihar.gotestexplorer"
   assert_failure
   assert_output --partial goland-server
   assert_output --partial unfree
+}
+
+@test "several languages in one shell bring all their extensions" {
+  run --separate-stderr declared_ids 'languages = { haskell.enable = true; scala.enable = true; ocaml.enable = true; };'
+  assert_success
+  assert_output "mkhl.direnv
+usernamehw.errorlens
+haskell.haskell
+haskell.language-haskell
+ocamllabs.ocaml-platform
+scalameta.metals
+scala-lang.scala"
 }

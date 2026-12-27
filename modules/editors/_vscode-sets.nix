@@ -87,4 +87,36 @@ in
   nix = [
     e.jnoortheen.nix-ide
   ];
+
+  # Set `haskell.manageHLS = "PATH"`, or the extension downloads its own language server.
+  haskell = [
+    (m {
+      publisher = "haskell";
+      name = "haskell";
+      version = "2.8.3";
+      sha256 = "sha256-p+7Yy00uwwl2cchArX3QoUwicRZF6IzvawTYgQsp9CI=";
+    })
+    # The grammar. The marketplace pulls it in through the first one's extension pack; a nix-placed set does not.
+    (m {
+      publisher = "haskell";
+      name = "language-haskell";
+      version = "3.8.0";
+      sha256 = "sha256-wDGvGKI+YDwkbYKV0ijnB3+NwWPZAuwLN4MpFV37KFs=";
+    })
+  ];
+
+  scala = [
+    (m {
+      publisher = "scalameta";
+      name = "metals";
+      version = "1.74.0";
+      sha256 = "sha256-pYMua8i5D+A7c69Ocfsd6UD/NLTMmQQU1DZDqkTtr4A=";
+    })
+    e.scala-lang.scala # the grammar, from Metals' extension pack
+  ];
+
+  # Set `ocaml.sandbox = { kind = "global"; }`, so the extension takes its tools from the shell.
+  ocaml = [
+    e.ocamllabs.ocaml-platform
+  ];
 }

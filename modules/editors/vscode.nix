@@ -35,7 +35,13 @@ in
       cfg = config.editors.vscode;
       all = import ./_vscode-sets.nix pkgs;
       sets = {
-        inherit (all) rust nix;
+        inherit (all)
+          rust
+          nix
+          haskell
+          scala
+          ocaml
+          ;
         go =
           {
             official = all.go;
