@@ -27,12 +27,19 @@ teardown() {
   fi
 }
 
-@test "go initializes successfully" {
+# A project made from the template, using THIS tree's nix-devx. The template itself points at GitHub, which would
+# test what is already published.
+init_template() {
   cd "$TEST_DIR"
+  nix flake init -t "$FLAKE_ROOT#$1"
+  sed -i.orig "s|github:screwyprof/nix-devx|git+file://$FLAKE_ROOT|" flake.nix
+  grep -q "git+file://$FLAKE_ROOT" flake.nix
+  nix flake lock --allow-dirty-locks
+}
 
-  run nix flake init -t "$FLAKE_ROOT#go"
-  run nix flake lock
-  
+@test "go initializes successfully" {
+  init_template go
+
   nix develop --command go version
   nix develop --command golangci-lint version
   run nix develop --command true
@@ -42,13 +49,11 @@ teardown() {
 }
 
 @test "rust initializes successfully" {
-  cd "$TEST_DIR"
+  init_template rust
 
-  run nix flake init -t "$FLAKE_ROOT#rust"
-  run nix flake lock
-  
   nix develop --command rustc --version
   nix develop --command cargo version
+  nix develop --command cargo llvm-cov --version
   run nix develop --command true
 
   assert_success
@@ -56,11 +61,8 @@ teardown() {
 }
 
 @test "nix initializes successfully" {
-  cd "$TEST_DIR"
+  init_template nix
 
-  run nix flake init -t "$FLAKE_ROOT#nix"
-  run nix flake lock
-  
   nix develop --command statix --help
   nix develop --command deadnix --version
   run nix develop --command true
@@ -70,10 +72,7 @@ teardown() {
 }
 
 @test "claude initializes successfully" {
-  cd "$TEST_DIR"
-
-  run nix flake init -t "$FLAKE_ROOT#claude"
-  run nix flake lock
+  init_template claude
 
   nix develop --command claude --version
   run nix develop --command true

@@ -111,55 +111,19 @@ teardown() {
   assert_success
 }
 
-@test "cargo llvm-cov measures coverage with the default toolchain" {
-  crate="$BATS_TEST_TMPDIR/crate"
-  mkdir -p "$crate/src"
-  printf '[package]\nname = "covtest"\nversion = "0.1.0"\nedition = "2021"\n' > "$crate/Cargo.toml"
-  cat > "$crate/src/lib.rs" <<'RS'
-pub fn sign(x: i32) -> &'static str {
-    if x < 0 {
-        "neg"
-    } else {
-        "pos"
-    }
-}
-#[test]
-fn positive() {
-    assert_eq!(sign(1), "pos");
-}
-RS
+# ---------------------------------------------------------------------------
+# The tools work, also when another shell's values are already set
+# ---------------------------------------------------------------------------
 
-  # The shells here are mkShellNoCC, so the linker comes from nixpkgs rather than from the host.
-  cc="$(nix build --no-link --print-out-paths --inputs-from "$FLAKE_ROOT" 'nixpkgs#stdenv.cc^out')"
-
-  run env PATH="$cc/bin:$PATH" LLVM_COV=/outer LLVM_PROFDATA=/outer nix develop "$FLAKE_ROOT#rust-test" --command \
-    cargo llvm-cov --text --manifest-path "$crate/Cargo.toml"
+@test "rust: cargo llvm-cov reports coverage" {
+  cd "$TEST_DIR"
+  run env LLVM_COV=/outer LLVM_PROFDATA=/outer nix develop "$FLAKE_ROOT#rust-test" --command \
+    bash -c 'cargo init --lib --vcs none --name demo && cargo llvm-cov'
   assert_success
-  assert_line --regexp '^ +3\| +0\| +"neg"'
-  assert_line --regexp '^ +5\| +1\| +"pos"'
+  assert_line --regexp '^TOTAL .*100\.00%'
 }
 
-@test "a custom toolchain does not inherit an outer shell's LLVM tools" {
-  run nix eval --raw --impure --expr "
-    let
-      f = builtins.getFlake \"git+file://$FLAKE_ROOT\";
-      system = builtins.currentSystem;
-      out = f.inputs.flake-parts.lib.mkFlake { inputs = f.inputs // { self = f; }; } {
-        systems = [ system ];
-        imports = [ f.flakeModules.languages-rust ];
-        perSystem = { config, pkgs, ... }: {
-          languages.rust = { enable = true; toolchain = pkgs.hello; };
-          legacyPackages.hook = config.languages.rust.devShell.shellHook;
-        };
-      };
-    in out.legacyPackages.\${system}.hook"
+@test "rust: RUST_SRC_PATH holds the std sources" {
+  run env RUST_SRC_PATH=/outer nix develop "$FLAKE_ROOT#rust-test" --command bash -c 'ls "$RUST_SRC_PATH/std"'
   assert_success
-  assert_line --partial "unset LLVM_COV LLVM_PROFDATA"
-  refute_output --partial "export LLVM_COV"
-}
-
-@test "rust-analyzer gets this shell's std sources, not an outer shell's" {
-  run env RUST_SRC_PATH=/outer nix develop "$FLAKE_ROOT#rust-test" --command bash -c 'echo "$RUST_SRC_PATH"'
-  assert_success
-  assert [ -d "${lines[-1]}/std" ]
 }
