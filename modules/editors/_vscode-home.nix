@@ -18,8 +18,8 @@ let
 in
 {
   options.editors.vscode = {
-    # Off by default: home-manager aborts the whole activation where a real `.vscode-server/extensions` exists, and
-    # every home VS Code has connected to without this module has one.
+    # Off by default: home-manager aborts the whole activation where a real file or directory stands at either path
+    # below, and a home VS Code has connected to without this module has at least the extensions directory.
     enable = lib.mkEnableOption "the declared VS Code extensions and settings in this home";
 
     extensions = lib.mkOption {

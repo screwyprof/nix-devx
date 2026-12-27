@@ -168,7 +168,8 @@ editors.vscode = {
 ```
 
 Several modules can set these options and they merge. Before turning it on in a home VS Code has already connected to,
-remove that home's `.vscode-server/extensions` directory: home-manager refuses to replace it.
+remove that home's `.vscode-server/extensions` directory and `.vscode-server/data/Machine/settings.json`: home-manager
+refuses to replace them.
 
 Every extension in these lists comes from the [vetted catalog](vscode-catalog.md), whatever nixpkgs you use.
 

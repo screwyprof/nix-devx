@@ -129,6 +129,12 @@ home_files() {
       "ocaml.dune.autoDetect": false } }')"
 }
 
+@test "a home can import the home module twice" {
+  run --separate-stderr home_files 'f.homeModules.editors-vscode'
+  assert_success
+  assert_output "{}"
+}
+
 @test "the home module places nothing until it is enabled" {
   run --separate-stderr home_files '{ editors.vscode = { extensions = sets.nix; settings."a.b" = 1; }; }'
   assert_success

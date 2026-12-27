@@ -79,8 +79,14 @@
   flake.lib.vscodeSettings = import ./editors/_vscode-settings.nix;
 
   # The home-manager side: `editors.vscode.{enable,extensions,settings}` in a home that Remote-SSH connects to.
-  flake.homeModules.editors-vscode = flake-parts-lib.importApply ./editors/_vscode-home.nix {
-    inherit (self.lib) vscodeServerExtensions;
+  flake.homeModules.editors-vscode = {
+    # Lets a project import it into a home that already has it. Without a key the options would be declared twice.
+    key = "nix-devx#homeModules.editors-vscode";
+    imports = [
+      (flake-parts-lib.importApply ./editors/_vscode-home.nix {
+        inherit (self.lib) vscodeServerExtensions;
+      })
+    ];
   };
 
   flake.templates = {
