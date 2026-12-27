@@ -85,7 +85,8 @@ nix-devx provides flake-parts modules for development environments.
 
 **Tools:** ghc, cabal, haskell-language-server
 
-**VS Code:** set `haskell.manageHLS` to `"PATH"`, or the extension downloads its own language server.
+**VS Code:** set `haskell.serverExecutablePath` to `"haskell-language-server-wrapper"`, so the extension uses the
+shell's server. Otherwise it asks on first start, and "Automatically" downloads a toolchain.
 
 ---
 
@@ -111,7 +112,7 @@ nix-devx provides flake-parts modules for development environments.
 
 **Provides:** `languages.ocaml.devShell`
 
-**Tools:** ocaml, dune, ocaml-lsp, ocamlformat, a C compiler
+**Tools:** ocaml, dune, findlib, ocaml-lsp, ocamlformat, a C compiler
 
 **VS Code:** set `ocaml.sandbox` to `{ "kind": "global" }`, so the extension takes its tools from the shell.
 

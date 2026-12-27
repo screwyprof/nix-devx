@@ -30,6 +30,7 @@ in
             pkgs.stdenv.cc # ocamlopt assembles and links with it; a mkShellNoCC consumer has none
             pkgs.ocamlPackages.ocaml
             pkgs.ocamlPackages.dune_3
+            pkgs.ocamlPackages.findlib # its setup hook lets dune find libraries from nixpkgs
             pkgs.ocamlPackages.ocaml-lsp
             pkgs.ocamlPackages.ocamlformat
           ];

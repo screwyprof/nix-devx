@@ -88,7 +88,8 @@ in
     e.jnoortheen.nix-ide
   ];
 
-  # Set `haskell.manageHLS = "PATH"`, or the extension downloads its own language server.
+  # Set `haskell.serverExecutablePath = "haskell-language-server-wrapper"`: otherwise the first start asks how to
+  # get a server, and "Automatically" downloads a toolchain.
   haskell = [
     (m {
       publisher = "haskell";
