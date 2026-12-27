@@ -162,7 +162,8 @@ check() {
     assert_failure
     assert [ "${stderr#*unfree}" != "$stderr" ]
   done
-  for config in '{ allowUnfreePackages = [ "vscode" ]; }' '{ allowUnfreePredicate = p: p.pname == "vscode"; }'; do
+  for config in '{ allowUnfreePackages = [ "vscode" ]; }' '{ allowUnfreePredicate = p: p.pname == "vscode"; }' \
+    '{ allowlistedLicenses = [ pkgs.lib.licenses.unfree ]; }' '{ whitelistedLicenses = [ pkgs.lib.licenses.unfree ]; }'; do
     app_with "$config"
     assert_success
     assert_output --regexp "^/nix/store/.*-vscode-$VERSION\$"

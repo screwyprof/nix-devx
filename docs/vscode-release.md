@@ -37,6 +37,8 @@ nix develop -c dev/vscode-release.sh
 It fails on a **problem**: a hash, commit or date that differs from what is published, or a release younger than 14 days
 without a reason. It also says when a newer release is out.
 
+Run it for every change to a pin. The tests use made-up answers from Microsoft, so only this run checks the real ones.
+
 To move to another release:
 
 1. Read the [release notes](https://code.visualstudio.com/updates) and the

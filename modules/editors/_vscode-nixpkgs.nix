@@ -9,6 +9,8 @@ import nixpkgs-vscode {
   config = {
     allowUnfree = consumerPkgs.config.allowUnfree or false;
     allowUnfreePackages = consumerPkgs.config.allowUnfreePackages or [ ];
+    allowlistedLicenses =
+      consumerPkgs.config.allowlistedLicenses or consumerPkgs.config.whitelistedLicenses or [ ];
     allowUnfreePredicate = consumerPkgs.config.allowUnfreePredicate or (_: false);
   };
 }

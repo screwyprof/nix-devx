@@ -3,7 +3,7 @@
     "version": "1.151.1",
     "commit": "5333c1dd678257d8b3d71cbd683e0923ad2d3d0d",
     "released": "2026-12-19",
-    "early": "Its only change is a security fix in V8, CVE-2026-143945.",
+    "early": "1.151.0, from 2026-12-15, plus one change: a security fix in V8 (CVE-2026-143945, microsoft/vscode#354319).",
     "hashes": {
       "cli-alpine-arm64": "sha256-qUBNy1hrVFlNfiF9Gsvp+O77NAulp4BYhI3IRYu92Jo=",
       "cli-alpine-x64": "sha256-gbBWbpo7ACagyvyLcGcllbp4l6P6BkvyoafnDdxiMRo=",
