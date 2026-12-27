@@ -120,4 +120,16 @@ in
   ocaml = [
     e.ocamllabs.ocaml-platform
   ];
+
+  # No language module turns these two on: a repo pins its own Node, and VS Code has TypeScript built in. Both
+  # linter and formatter run the versions from the repo's node_modules.
+  typescript = [
+    e.dbaeumer.vscode-eslint
+    e.esbenp.prettier-vscode
+  ];
+
+  # Next to `typescript`, not instead of it.
+  astro = [
+    e.astro-build.astro-vscode
+  ];
 }

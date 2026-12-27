@@ -37,6 +37,9 @@ nix-devx provides flake-parts modules for development environments.
 
 **Tools:** go, gopls, delve, gotools, golangci-lint, gofumpt, golines, gci — all built with `package`; `GOTOOLCHAIN=local`
 
+Delve needs C built without optimization, so this shell turns off C hardening. That also applies to any shell that
+includes it through `inputsFrom`.
+
 **Hooks:** golangci-lint
 
 ---
@@ -131,6 +134,9 @@ Maps the languages a shell enables onto VS Code extensions. Nothing is installed
 | `errorlens.enable` | bool | true | Include `usernamehw.errorlens` |
 
 **Provides:** `editors.vscode.extensions` (the list), `editors.vscode.extensionsDir` (the same set, packaged)
+
+TypeScript (ESLint, Prettier) and Astro have extensions but no language module. Take them from the library:
+`with inputs.nix-devx.lib.vscodeExtensionsFor pkgs; typescript ++ astro`.
 
 The two Go extensions conflict, so a project picks one:
 
