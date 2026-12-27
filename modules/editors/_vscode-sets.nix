@@ -122,7 +122,7 @@ in
   ];
 
   # No language module turns these two on: a repo pins its own Node, and VS Code has TypeScript built in. Both
-  # linter and formatter run the versions from the repo's node_modules.
+  # linter and formatter run the repo's versions once installed; until then Prettier uses its bundled copy.
   typescript = [
     e.dbaeumer.vscode-eslint
     e.esbenp.prettier-vscode
