@@ -55,7 +55,7 @@
               config.allowUnfree = true;
             };
 
-            # Each language brings its tools and its VS Code extensions.
+            # Each language brings its tools and its VS Code extensions and settings.
             languages.rust.enable = true;
             languages.nix.enable = true;
             ai.claude.enable = true;
