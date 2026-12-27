@@ -89,7 +89,7 @@ expr_of() {
 }
 
 @test "nothing else in the repo takes extensions from elsewhere" {
-  run git -C "$FLAKE_ROOT" grep -lE '(^|[^a-z-])vscode-extensions|[vV]scodeMarketplace' -- '*.nix'
+  run git -C "$FLAKE_ROOT" grep -lE '(^|[^a-z-])vscode-extensions|[vV]scodeMarketplace|buildVscodeExtension' -- '*.nix'
   assert_output "modules/editors/_vscode-catalog.nix"
 }
 

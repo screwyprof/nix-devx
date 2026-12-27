@@ -134,8 +134,10 @@ declared() {
       out = f.inputs.flake-parts.lib.mkFlake { inputs = f.inputs // { self = f; }; } {
         systems = [ system ];
         imports = [ f.flakeModules.editors-vscode ] ++ map (l: f.flakeModules.\"languages-\${l}\") [ \"go\" \"haskell\" \"nix\" \"rust\" \"scala\" \"ocaml\" ];
-        perSystem = { config, ... }: {
+        perSystem = { config, pkgs, ... }: {
           _module.args.pkgs = import f.inputs.nixpkgs { inherit system; config.allowUnfree = true; };
+          legacyPackages.packaged = config.editors.vscode.extensionsDir.drvPath;
+          legacyPackages.expected = (f.lib.vscodeServerExtensions { inherit pkgs; exts = config.editors.vscode.extensions; }).drvPath;
           legacyPackages.ids = builtins.concatStringsSep \"\\n\" (map (e: e.vscodeExtUniqueId) config.editors.vscode.extensions);
           legacyPackages.settings = builtins.toJSON config.editors.vscode.settings;
           $2
@@ -143,6 +145,15 @@ declared() {
       };
     in out.legacyPackages.\${system}.$1
   "
+}
+
+@test "extensionsDir packages exactly the extensions the shell declares" {
+  run --separate-stderr declared expected 'languages.go.enable = true;'
+  assert_success
+  local expected="$output"
+  run --separate-stderr declared packaged 'languages.go.enable = true;'
+  assert_success
+  assert_output "$expected"
 }
 
 @test "Go brings the official extension by default" {
