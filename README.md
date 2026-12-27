@@ -77,6 +77,13 @@ nix develop
 
 This project uses the [partitions pattern](https://flake.parts/partitions) from flake-parts to separate development dependencies from the hub. The `dev/` directory contains extra inputs (git-hooks, mcp-servers-nix, nix-filter) that are only loaded when devShells or checks are accessed.
 
+### Dependency direction
+
+`nix-config` (a machine's configuration) may import `nix-devx`, never the other way round. Only the
+session flakes under `devbox/` may import both, because nothing imports them. The `no-nix-config` git
+hook enforces this on commit and in `nix flake check`, in every `*.nix` and `flake.lock` git does not
+ignore. Templates have no lock, so only their direct inputs are checked.
+
 ## Philosophy
 
 **Versatile by design.** Pick your setup at every level:
