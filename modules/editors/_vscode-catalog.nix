@@ -12,6 +12,8 @@ let
   inherit (consumerPkgs.stdenv.hostPlatform) system;
   pkgs = import nixpkgs-vscode {
     inherit system;
+    # Left out, an impure evaluation reads the user's own overlays.
+    overlays = [ ];
     config = {
       allowUnfree = consumerPkgs.config.allowUnfree or false;
       allowUnfreePredicate = consumerPkgs.config.allowUnfreePredicate or (_: false);
@@ -21,14 +23,24 @@ let
 
   fromMarketplace =
     id: args:
-    pkgs.vscode-utils.extensionFromVscodeMarketplace (
+    (pkgs.vscode-utils.extensionFromVscodeMarketplace (
       {
         publisher = lib.head (lib.splitString "." id);
         name = lib.last (lib.splitString "." id);
         inherit (entries.${id}) version;
       }
       // args
-    );
+    )).overrideAttrs
+      (old: {
+        # With an old hash left in place, nix would take the old file from the store as the new version.
+        postPatch = (old.postPatch or "") + ''
+          found="$(${lib.getExe pkgs.jq} -r '"\(.publisher).\(.name) \(.version)" | ascii_downcase' package.json)"
+          if [ "$found" != ${lib.escapeShellArg "${id} ${lib.toLower entries.${id}.version}"} ]; then
+            echo "nix-devx: expected ${id} ${entries.${id}.version}, the file is $found" >&2
+            exit 1
+          fi
+        '';
+      });
 
   # GoLand's engine: one VSIX per platform, bundling a JetBrains backend and its own Java runtime.
   goland =

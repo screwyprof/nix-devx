@@ -1,5 +1,5 @@
 # Applied with nix-devx's OWN `nixpkgs-vscode` (see flake-modules.nix).
-{ nixpkgs-vscode }:
+{ nixpkgs-vscode, vscodeServerExtensions }:
 { lib, flake-parts-lib, ... }:
 let
   inherit (lib)
@@ -160,18 +160,9 @@ in
           map (name: optionalAttrs (enabled name) settings.${name}) (builtins.attrNames settings)
         );
 
-      # The packaged form, composed from the list above so the two cannot drift. Inlined rather than
-      # calling `flake.lib.vscodeServerExtensions`: inside `mkPerSystemOption`, `config` is the PER-SYSTEM
-      # config and has no `flake` attribute, so reaching the lib from here is not available.
-      config.editors.vscode.extensionsDir = pkgs.buildEnv {
-        name = "vscode-server-extensions";
-        paths = cfg.extensions ++ [
-          (pkgs.writeTextFile {
-            name = "vscode-server-extensions-json";
-            text = pkgs.vscode-utils.toExtensionJson cfg.extensions;
-            destination = "/share/vscode/extensions/extensions.json";
-          })
-        ];
+      config.editors.vscode.extensionsDir = vscodeServerExtensions {
+        inherit pkgs;
+        exts = cfg.extensions;
       };
     }
   );

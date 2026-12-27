@@ -6,11 +6,16 @@ it lists. Being on the list means a person reviewed the pull request that put it
 
 - **Fixed versions.** Extensions come from `nix-devx`'s own `nixpkgs-vscode` input, pinned to a commit, or from the
   marketplace by hash. Your nixpkgs and overlays do not change them.
-- **Refused otherwise.** A list that names an extension outside the catalog, or a version other than the vetted one,
-  does not build.
+- **Refused otherwise.** `nix-devx`'s own lists cannot name an extension outside the catalog, and a version other than
+  the vetted one does not build.
 
-This covers extensions installed through `nix-devx`. It does not stop someone from installing one by hand where the
-extensions directory is writable.
+What it does not stop:
+
+- `lib.vscodeServerExtensions` and `lib.vscodeServerHomeModule` package whatever list you pass them. Take the
+  extensions from the catalog.
+- Pointing `nix-devx`'s `nixpkgs-vscode` input elsewhere, with `follows` or an override. The version is still checked,
+  the content is not. Leave that input alone.
+- Installing one by hand where the extensions directory is writable.
 
 ## An entry
 
@@ -19,10 +24,13 @@ extensions directory is writable.
 | `version` | the one version that builds |
 | `released` | when the marketplace got it |
 | `publisherDomain` | the domain the marketplace verified for the publisher, or null |
-| `downloadsCode` | can it fetch and run code no hash covers: `no` (none found in its code), `asks` first, `yes` |
+| `downloadsCode` | can it, as packaged, fetch and run code no hash covers: `no` (none found), `asks` first, `yes` |
 | `note` | what else it runs or contacts |
-| `early` | why a release younger than 14 days is accepted |
+| `early` | `why` a release younger than 14 days is accepted, and for which `version` (`*`: every one) |
 | `hash`, or `platforms` | the marketplace file; without either it comes from `nixpkgs-vscode` |
+
+nixpkgs builds a few from source instead of the marketplace file, `vadimcn.vscode-lldb` for one. For those the
+marketplace facts describe the same version, not the same file.
 
 ## Using it
 
@@ -39,7 +47,8 @@ dev/vscode-catalog.sh
 ```
 
 It asks the marketplace about every entry. It fails on a **problem**: a version or extension that was withdrawn, a
-publisher whose verified domain changed, a wrong date, or a release younger than 14 days. It also lists newer stable
+publisher whose verified domain changed, a platform without a build, a pre-release, a wrong date, or a release younger
+than 14 days. It also lists newer stable
 releases that are at least 14 days old. Hijacked releases are usually found within days, so waiting avoids most of them.
 
 To update or add an entry:

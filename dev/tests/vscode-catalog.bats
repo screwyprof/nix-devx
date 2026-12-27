@@ -12,9 +12,13 @@ setup() {
   CHECK="$FLAKE_ROOT/dev/vscode-catalog.sh"
 }
 
-# Evaluate $1 with `f` (this flake), `pkgsFor system`, and `catalogOf entries` (the builder on another list).
+# Evaluate $1, with any further arguments passed to nix, with `f` (this flake), `pkgsFor system`,
+# and `catalogOf entries` (the builder on another list).
 nix_eval() {
-  run --separate-stderr nix eval --raw --impure --expr "
+  run --separate-stderr nix eval --raw --impure "${@:2}" --expr "$(expr_of "$1")"
+}
+expr_of() {
+  printf '%s' "
     let
       f = builtins.getFlake \"git+file://$FLAKE_ROOT\";
       pkgsFor = system: import f.inputs.nixpkgs { inherit system; config.allowUnfree = true; };
@@ -40,11 +44,33 @@ nix_eval() {
   assert_output "$(jq -r 'keys[] | "\(.) \(.)"' "$CATALOG")"
 }
 
-@test "a consumer's overlay cannot replace an extension" {
-  nix_eval 'let evil = pkgs.extend (_: prev: { vscode-extensions = throw "used"; vscode-utils = throw "used"; });
-    in if (f.lib.vscodeExtensionsFor evil).rust == (f.lib.vscodeExtensionsFor pkgs).rust then "same" else "changed"'
+@test "a consumer's overlay cannot change any extension" {
+  nix_eval 'let
+      evil = pkgs.extend (_: _: { vscode-extensions = throw "used"; vscode-utils = throw "used"; });
+      drvs = p: builtins.mapAttrs (_: e: e.drvPath) (f.lib.vscodeCatalog p);
+    in if drvs evil == drvs pkgs then "same" else "changed"'
   assert_success
   assert_output same
+}
+
+@test "the user's own overlays are not read" {
+  echo '[ (_: _: { vscode-extensions = throw "used"; vscode-utils = throw "used"; }) ]' \
+    > "$BATS_TEST_TMPDIR/overlays.nix"
+  nix_eval 'builtins.toJSON (builtins.mapAttrs (_: e: e.drvPath) (catalogOf entries))' \
+    -I "nixpkgs-overlays=$BATS_TEST_TMPDIR/overlays.nix"
+  assert_success
+}
+
+@test "a new version with the old hash does not build" {
+  # With the old file in the store, nix takes it for the new version without asking the marketplace.
+  run nix build --no-link --impure --expr "$(expr_of '(catalogOf entries)."haskell.haskell".src')"
+  assert_success
+  run nix build --no-link --impure --expr "$(expr_of '(catalogOf (entries // {
+    "haskell.haskell" = entries."haskell.haskell" // { version = "9.9.9"; };
+  }))."haskell.haskell"')"
+  assert_failure
+  local listed; listed="$(jq -r '."haskell.haskell".version' "$CATALOG")"
+  assert_output --partial "expected haskell.haskell 9.9.9, the file is haskell.haskell $listed"
 }
 
 @test "a version that was not vetted is refused" {
@@ -63,7 +89,7 @@ nix_eval() {
 }
 
 @test "nothing else in the repo takes extensions from elsewhere" {
-  run git -C "$FLAKE_ROOT" grep -lE 'vscode-extensions\.|extensionFromVscodeMarketplace|with .*vscode-extensions;' -- '*.nix'
+  run git -C "$FLAKE_ROOT" grep -lE '(^|[^a-z-])vscode-extensions|[vV]scodeMarketplace' -- '*.nix'
   assert_output "modules/editors/_vscode-catalog.nix"
 }
 
@@ -102,10 +128,77 @@ check() { run "$CHECK" "$BATS_TEST_TMPDIR/catalog.json" "$BATS_TEST_TMPDIR/respo
 }
 
 @test "check: accepts a young release with a reason" {
-  marketplace 1.3.0 3 '{ "early": "security fix" }'
+  marketplace 1.3.0 3 '{ "early": { "version": "1.3.0", "why": "security fix" } }'
   check
   assert_success
   assert_output ""
+}
+
+@test "check: a reason covers only the version it names" {
+  marketplace 1.3.0 3 '{ "early": { "version": "1.1.0", "why": "security fix" } }'
+  check
+  assert_failure
+  assert_output "a.b 1.3.0: PROBLEM released less than 14 days ago"
+}
+
+@test "check: a reason for every version is written as such" {
+  marketplace 1.3.0 3 '{ "early": { "version": "*", "why": "verified publisher" } }'
+  check
+  assert_success
+}
+
+@test "check: refuses a pre-release" {
+  marketplace 1.2.0 20
+  check
+  assert_failure
+  assert_output "a.b 1.2.0: PROBLEM this version is a pre-release"
+}
+
+# Replace the listed 1.0.0 by one build per platform: pairs of platform and age in days.
+builds() {
+  local rows=() day
+  while [ $# -gt 0 ]; do
+    day="$(date -u -d "$2 days ago" +%Y-%m-%dT00:00:00Z)"
+    rows+=("$(jq -nc --arg p "$1" --arg d "$day" '{ version: "1.0.0", targetPlatform: $p, lastUpdated: $d }')")
+    shift 2
+  done
+  edit_response ".results[0].extensions[0].versions = $(jq -sc . <<< "${rows[*]}")"
+}
+edit_response() {
+  jq "$1" "$BATS_TEST_TMPDIR/response.json" > "$BATS_TEST_TMPDIR/r"
+  mv "$BATS_TEST_TMPDIR/r" "$BATS_TEST_TMPDIR/response.json"
+}
+
+@test "check: passes when every platform we install on has a build" {
+  marketplace 1.0.0 40
+  builds win32-x64 40 linux-arm64 40 linux-x64 40 darwin-arm64 40
+  check
+  assert_success
+  assert_output ""
+}
+
+@test "check: reports a build withdrawn for one platform" {
+  marketplace 1.0.0 40
+  builds win32-x64 40 linux-x64 40 darwin-arm64 40
+  check
+  assert_failure
+  assert_output "a.b 1.0.0: PROBLEM no build for linux-arm64"
+}
+
+@test "check: reports a build uploaded again for one platform" {
+  marketplace 1.0.0 40
+  builds linux-arm64 40 linux-x64 40 darwin-arm64 3
+  check
+  assert_failure
+  assert_line "a.b 1.0.0: PROBLEM released less than 14 days ago"
+}
+
+@test "check: prints no control characters from the marketplace" {
+  marketplace 1.0.0 40
+  edit_response '.results[0].extensions[0].versions[2].version = "1.1.0\u001b[2J\nx: PROBLEM y"'
+  check
+  refute_output --partial $'\e'
+  assert_equal "${#lines[@]}" 1
 }
 
 @test "check: reports a withdrawn version" {
@@ -117,8 +210,7 @@ check() { run "$CHECK" "$BATS_TEST_TMPDIR/catalog.json" "$BATS_TEST_TMPDIR/respo
 
 @test "check: reports an extension that is gone" {
   marketplace 1.0.0 40
-  jq '.results[0].extensions = []' "$BATS_TEST_TMPDIR/response.json" > "$BATS_TEST_TMPDIR/r"
-  mv "$BATS_TEST_TMPDIR/r" "$BATS_TEST_TMPDIR/response.json"
+  edit_response '.results[0].extensions = []'
   check
   assert_failure
   assert_output "a.b 1.0.0: PROBLEM not on the marketplace"
@@ -135,6 +227,14 @@ check() { run "$CHECK" "$BATS_TEST_TMPDIR/catalog.json" "$BATS_TEST_TMPDIR/respo
 @test "check: fails when the marketplace answers with an error" {
   marketplace 1.0.0 40
   echo '{ "message": "no" }' > "$BATS_TEST_TMPDIR/response.json"
+  check
+  assert_failure
+  assert_output --partial 'unexpected answer from the marketplace'
+}
+
+@test "check: fails when the marketplace answers with nothing" {
+  marketplace 1.0.0 40
+  : > "$BATS_TEST_TMPDIR/response.json"
   check
   assert_failure
   assert_output --partial 'unexpected answer from the marketplace'

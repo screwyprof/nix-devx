@@ -20,6 +20,7 @@
     # language module (N + M, not N x M).
     editors-vscode = flake-parts-lib.importApply ./editors/_vscode.nix {
       inherit (inputs) nixpkgs-vscode;
+      inherit (self.lib) vscodeServerExtensions;
     };
   };
 

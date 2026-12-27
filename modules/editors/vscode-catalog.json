@@ -3,9 +3,12 @@
     "version": "2.1.358",
     "released": "2026-12-24",
     "publisherDomain": "https://anthropic.com",
-    "downloadsCode": "no",
-    "note": "Bundles its own `claude`, which talks to Anthropic.",
-    "early": "Several releases a week from a verified publisher; kept in step with the CLI."
+    "downloadsCode": "asks",
+    "note": "Bundles its own `claude`, which talks to Anthropic and can install plugins you accept.",
+    "early": {
+      "version": "*",
+      "why": "Several releases a week from a verified publisher; kept in step with the CLI."
+    }
   },
   "astro-build.astro-vscode": {
     "version": "2.17.4",
@@ -81,9 +84,12 @@
     "version": "0.0.240",
     "released": "2026-12-16",
     "publisherDomain": "https://www.jetbrains.com",
-    "downloadsCode": "yes",
-    "note": "Ships its server but also has code to download one; when it does was not established. Contacts download.jetbrains.com.",
-    "early": "In use before the catalog.",
+    "downloadsCode": "no",
+    "note": "Ships its server. Would download one from download.jetbrains.com only if that were missing.",
+    "early": {
+      "version": "0.0.240",
+      "why": "In use before the catalog."
+    },
     "platforms": {
       "aarch64-linux": {
         "arch": "linux-arm64",
@@ -189,7 +195,10 @@
     "publisherDomain": null,
     "downloadsCode": "yes",
     "note": "Downloads its language server from Maven on first use.",
-    "early": "In use before the catalog.",
+    "early": {
+      "version": "1.74.0",
+      "why": "In use before the catalog."
+    },
     "hash": "sha256-pYMua8i5D+A7c69Ocfsd6UD/NLTMmQQU1DZDqkTtr4A="
   },
   "tamasfe.even-better-toml": {
@@ -210,6 +219,6 @@
     "released": "2026-04-21",
     "publisherDomain": null,
     "downloadsCode": "no",
-    "note": "Ships a debugger."
+    "note": "Ships a debugger. Would download one from GitHub only if that were missing."
   }
 }

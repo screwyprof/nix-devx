@@ -154,7 +154,7 @@ editors.vscode.go = "jetbrains";
 There is no matching list of settings: set `haskell.serverExecutablePath`, `ocaml.sandbox` and
 `rust-analyzer.server.path` yourself, as `modules/editors/_vscode.nix` does.
 
-Every extension comes from the [vetted catalog](vscode-catalog.md), whatever nixpkgs you use.
+Every extension in these lists comes from the [vetted catalog](vscode-catalog.md), whatever nixpkgs you use.
 
 ---
 
