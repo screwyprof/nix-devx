@@ -36,7 +36,7 @@ build_dir() {
          # MULTI-element deliberately: a one-element selection cannot detect a manifest built from a
          # SUBSET, which is the stale-manifest shape. Caught by mutation — `.nix` alone has one entry,
          # so truncating the manifest to its first element left all three tests green.
-         exts = with (f.lib.vscodeExtensionsFor pkgs); nix ++ rust; }
+         exts = with (f.lib.vscodeExtensionsFor pkgs); nix ++ rust ++ haskell ++ scala ++ ocaml; }
   " 2>&1
 }
 
@@ -90,7 +90,7 @@ eval_fragment_source() {
       f = builtins.getFlake \"git+file://$FLAKE_ROOT\";
       pkgs = import f.inputs.nixpkgs { system = builtins.currentSystem; config.allowUnfree = true; };
       m = f.lib.vscodeServerHomeModule { inherit pkgs;
-            exts = with (f.lib.vscodeExtensionsFor pkgs); nix ++ rust; };
+            exts = with (f.lib.vscodeExtensionsFor pkgs); nix ++ rust ++ haskell ++ scala ++ ocaml; };
     in m.home.file.\".vscode-server/extensions\".source
   " 2>&1
 }
@@ -133,10 +133,9 @@ declared_ids() {
       system = builtins.currentSystem;
       out = f.inputs.flake-parts.lib.mkFlake { inputs = f.inputs // { self = f; }; } {
         systems = [ system ];
-        imports = [ f.flakeModules.languages-go f.flakeModules.editors-vscode ];
+        imports = [ f.flakeModules.editors-vscode ] ++ map (l: f.flakeModules.\"languages-\${l}\") [ \"go\" \"haskell\" \"scala\" \"ocaml\" ];
         perSystem = { config, ... }: {
           _module.args.pkgs = import f.inputs.nixpkgs { inherit system; config.allowUnfree = true; };
-          languages.go.enable = true;
           legacyPackages.ids = map (e: e.vscodeExtUniqueId) config.editors.vscode.extensions;
           $1
         };
@@ -146,7 +145,7 @@ declared_ids() {
 }
 
 @test "Go brings the official extension by default" {
-  run --separate-stderr declared_ids ""
+  run --separate-stderr declared_ids 'languages.go.enable = true;'
   assert_success
   assert_output "mkhl.direnv
 usernamehw.errorlens
@@ -156,7 +155,7 @@ premparihar.gotestexplorer"
 }
 
 @test "choosing JetBrains replaces the official Go extension" {
-  run --separate-stderr declared_ids 'editors.vscode.go = "jetbrains";'
+  run --separate-stderr declared_ids 'languages.go.enable = true; editors.vscode.go = "jetbrains";'
   assert_success
   assert_output "mkhl.direnv
 usernamehw.errorlens
@@ -174,4 +173,16 @@ premparihar.gotestexplorer"
   assert_failure
   assert_output --partial goland-server
   assert_output --partial unfree
+}
+
+@test "several languages in one shell bring all their extensions" {
+  run --separate-stderr declared_ids 'languages = { haskell.enable = true; scala.enable = true; ocaml.enable = true; };'
+  assert_success
+  assert_output "mkhl.direnv
+usernamehw.errorlens
+haskell.haskell
+haskell.language-haskell
+ocamllabs.ocaml-platform
+scalameta.metals
+scala-lang.scala"
 }

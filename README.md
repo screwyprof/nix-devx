@@ -57,6 +57,9 @@ nix develop "github:screwyprof/nix-devx?dir=shells/go" --no-write-lock-file
 | `languages-go` | Go toolchain with linting |
 | `languages-rust` | Rust toolchain with cargo extensions |
 | `languages-nix` | Nix formatting and linting |
+| `languages-haskell` | GHC, cabal and the language server |
+| `languages-scala` | JDK, sbt and scala-cli |
+| `languages-ocaml` | OCaml, dune, the language server and formatter |
 | `ai-claude` | Claude Code integration |
 | `ai-bmad-method` | BMad Method framework |
 

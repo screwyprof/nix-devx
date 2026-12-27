@@ -10,6 +10,9 @@
     languages-go = import ./languages/go.nix;
     languages-rust = import ./languages/rust.nix;
     languages-nix = import ./languages/nix.nix;
+    languages-haskell = import ./languages/haskell.nix;
+    languages-scala = import ./languages/scala.nix;
+    languages-ocaml = import ./languages/ocaml.nix;
     ai-bmad-method = import ./ai/bmad-method.nix;
     ai-claude = flake-parts-lib.importApply ./ai/_claude.nix { inherit (inputs) nixpkgs-master; };
     # Editor ADAPTERS: one per editor, mapping this repo's language facts onto that editor's packaging.
@@ -25,7 +28,7 @@
 
   # The same language -> extension table the vscode adapter uses, exposed for consumers that have no
   # shell eval to hang it off — a home-manager config choosing extensions for a laptop, or a devbox
-  # session flake composing a per-project set. Takes pkgs, returns { go, goJetbrains, rust, nix } lists;
+  # session flake composing a per-project set. Takes pkgs, returns one list per language;
   # `go` and `goJetbrains` conflict, so take one.
   #
   #   inputs.nix-devx.lib.vscodeExtensionsFor pkgs  ->  { go = [...]; goJetbrains = [...]; … }

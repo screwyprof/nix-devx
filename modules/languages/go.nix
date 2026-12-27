@@ -132,6 +132,8 @@ in
               # Never switch away from cfg.package (nixpkgs' go.env says auto).
               # Exported here, not via env: inputsFrom merges shellHook, drops env.
               export GOTOOLCHAIN=local
+              # hardeningDisable again: inputsFrom drops that too, and delve's -O0 C needs it.
+              export NIX_HARDENING_ENABLE=
               mkdir -p "$GOPATH/pkg/mod"
 
               echo "Go development environment loaded"

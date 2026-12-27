@@ -12,6 +12,9 @@
     ../modules/languages/nix.nix
     ../modules/languages/rust.nix
     ../modules/languages/go.nix
+    ../modules/languages/haskell.nix
+    ../modules/languages/scala.nix
+    ../modules/languages/ocaml.nix
     (flake-parts-lib.importApply ../modules/ai/_claude.nix { inherit (inputs) nixpkgs-master; })
 
     # Dev-only external modules
@@ -34,6 +37,9 @@
         nix.hooks = true;
         rust.enable = true;
         go.enable = true;
+        haskell.enable = true;
+        scala.enable = true;
+        ocaml.enable = true;
       };
 
       # Configure nix-filter for this project
@@ -154,6 +160,10 @@
 
         # Direct shell — verifies every Go tool is built with the configured Go
         "go-test" = config.languages.go.devShell;
+
+        "haskell-test" = config.languages.haskell.devShell;
+        "scala-test" = config.languages.scala.devShell;
+        "ocaml-test" = config.languages.ocaml.devShell;
 
         # Nested shell — verifies env vars propagate through inputsFrom
         "rust-nested" = pkgs.mkShellNoCC {
