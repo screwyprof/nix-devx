@@ -50,6 +50,24 @@
         ];
       };
 
+      # nix-config imports nix-devx, so the reverse would be a cycle. A lock makes this transitive; templates
+      # have none, so only their direct inputs are seen. An input named only as an `outputs` argument is seen in the
+      # lock alone.
+      pre-commit.settings.hooks.no-nix-config = {
+        enable = true;
+        name = "only devbox/ session flakes may depend on nix-config";
+        # Not prek's `pygrep`: it needs a Python that the sandbox of `nix flake check` lacks.
+        # Only grep's 1 (no match) passes; 2 is an unreadable file.
+        entry = toString (
+          pkgs.writeShellScript "no-nix-config" ''
+            ${lib.getExe pkgs.gnugrep} -HinE '[/":<]nix-config([^[:alnum:]_-]|$)' -- "$@"
+            [ $? -eq 1 ]
+          ''
+        );
+        files = "(\\.nix|flake\\.lock)$";
+        excludes = [ "^devbox/" ];
+      };
+
       # Allow unfree packages (needed for claude-code)
       _module.args.pkgs = import inputs.nixpkgs {
         inherit system;
