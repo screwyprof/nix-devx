@@ -152,10 +152,21 @@ check() {
   assert_output same
 }
 
-@test "the app still needs allowUnfree" {
-  nix_eval '(f.lib.vscode (import f.inputs.nixpkgs { system = builtins.currentSystem; })).outPath'
-  assert_failure
-  assert [ "${stderr#*unfree}" != "$stderr" ]
+@test "the app needs the consumer to allow unfree, in any of the ways nixpkgs has" {
+  app_with() {
+    nix_eval "(f.lib.vscode (import f.inputs.nixpkgs { system = builtins.currentSystem; config = $1; })).outPath"
+  }
+  local config
+  for config in '{ }' '{ allowUnfreePackages = [ "other" ]; }'; do
+    app_with "$config"
+    assert_failure
+    assert [ "${stderr#*unfree}" != "$stderr" ]
+  done
+  for config in '{ allowUnfreePackages = [ "vscode" ]; }' '{ allowUnfreePredicate = p: p.pname == "vscode"; }'; do
+    app_with "$config"
+    assert_success
+    assert_output --regexp "^/nix/store/.*-vscode-$VERSION\$"
+  done
 }
 
 @test "check: passes when everything is as published" {
@@ -237,6 +248,14 @@ check() {
   assert_success
   run jq -S . "$RELEASES"
   assert_output "$expected"
+}
+
+@test "pin: starts an empty list" {
+  echo '[]' > "$RELEASES"
+  check --pin
+  assert_success
+  run jq -c 'map(.version)' "$RELEASES"
+  assert_output "[\"$VERSION\"]"
 }
 
 @test "pin: changes nothing when the release is already pinned" {

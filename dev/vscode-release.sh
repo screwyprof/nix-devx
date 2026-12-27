@@ -61,7 +61,7 @@ if [ -n "$pin" ]; then
   done
   date="$(released "$version")"
   new="$(jq --argjson app "$app" --argjson hashes "$hashes" --arg date "$date" \
-    '[{ version: $app.version, commit: $app.commit, released: $date, hashes: $hashes }, .[0]]' "$releases")"
+    '[{ version: $app.version, commit: $app.commit, released: $date, hashes: $hashes }] + .[:1]' "$releases")"
   printf '%s\n' "$new" > "$releases"
   echo "pinned VS Code $version, released $date"
   exit 0

@@ -8,6 +8,7 @@ import nixpkgs-vscode {
   overlays = [ ];
   config = {
     allowUnfree = consumerPkgs.config.allowUnfree or false;
+    allowUnfreePackages = consumerPkgs.config.allowUnfreePackages or [ ];
     allowUnfreePredicate = consumerPkgs.config.allowUnfreePredicate or (_: false);
   };
 }

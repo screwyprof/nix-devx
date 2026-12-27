@@ -12,7 +12,7 @@ programs.vscode.package = inputs.nix-devx.lib.vscode pkgs; # where you sit
 home.file = inputs.nix-devx.lib.vscodeServerFiles pkgs; # in each home you connect to, Linux only
 ```
 
-Both are unfree. The server's programs are not patched, so NixOS needs `programs.nix-ld.enable`.
+The app needs `allowUnfree`. The server has the same license, but Nix does not ask for it. Its programs are not patched, so NixOS needs `programs.nix-ld.enable`.
 
 The app comes from the same `nixpkgs-vscode` commit as the [extensions](vscode-catalog.md), so they are vetted together.
 Do not point that input elsewhere with `follows` or an override.
@@ -47,8 +47,12 @@ To move to another release:
    from nixpkgs: evaluation names each one that no longer matches the [catalog](vscode-catalog.md#checking-and-updating).
    Vet those too.
 4. In `nix develop`, run `dev/vscode-release.sh --pin`. It adds the release and keeps the one before it.
+   To pin again before the pull request is merged, first restore `modules/editors/vscode-releases.json` from `main`.
+   Otherwise the release people still run is dropped.
 5. Run `nix flake update nix-devx` in every directory under `shells/`, which have locks of their own.
-6. Run `dev/vscode-release.sh` and `bats dev/tests/vscode-release.bats dev/tests/vscode-catalog.bats`.
+6. Run `dev/vscode-release.sh`, then `bats` on `vscode-release.bats`, `vscode-catalog.bats` and `claude-release.bats` in
+   `dev/tests/`. The last one fails on a shell that was left behind.
 
 When you install the update, do the remote homes first and the app last. The homes then have both servers, so neither
-the old app nor the new one has to download anything.
+the old app nor the new one has to download anything. That holds for one release at a time: coming from an older one, go
+through the `nix-devx` commits in between.
