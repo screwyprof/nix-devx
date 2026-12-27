@@ -56,3 +56,4 @@ into a read-only bind, so updating it is a node-side act.
 |---|---|
 | [`templates/`](templates/) | starting points: `go`, `rust` |
 | [`ci-runner`](ci-runner/) | the self-hosted GitHub Actions runner for `screwyprof/devbox` |
+| [`happygopher`](happygopher/) | the happygopher.nl website; its own flake brings the Node toolchain |

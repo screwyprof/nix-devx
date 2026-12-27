@@ -146,7 +146,7 @@ editors.vscode.go = "jetbrains";
 ```
 
 **Outside a shell:** `nix-devx.lib.vscodeExtensionsFor pkgs` returns the lists `go`, `goJetbrains`, `rust`, `nix`,
-`haskell`, `scala` and `ocaml`. Take `go` or `goJetbrains`, not both.
+`haskell`, `scala`, `ocaml`, `typescript` and `astro`. Take `go` or `goJetbrains`, not both.
 
 ---
 
