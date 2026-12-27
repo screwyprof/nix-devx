@@ -124,28 +124,29 @@ eval_fragment_source() {
   assert [ -e "$placed/extensions.json" ]
 }
 
-# The ids a shell with the given perSystem config declares, one per line, through the real module.
+# What a shell with the perSystem config in $1 declares, through the real module: `ids`, one per line, or `settings`.
 # Selection only: goland-server is ~295MB, so on a version bump build it by hand for all three platforms.
-declared_ids() {
+declared() {
   nix eval --raw --impure --expr "
     let
       f = builtins.getFlake \"git+file://$FLAKE_ROOT\";
       system = builtins.currentSystem;
       out = f.inputs.flake-parts.lib.mkFlake { inputs = f.inputs // { self = f; }; } {
         systems = [ system ];
-        imports = [ f.flakeModules.editors-vscode ] ++ map (l: f.flakeModules.\"languages-\${l}\") [ \"go\" \"haskell\" \"scala\" \"ocaml\" ];
+        imports = [ f.flakeModules.editors-vscode ] ++ map (l: f.flakeModules.\"languages-\${l}\") [ \"go\" \"haskell\" \"nix\" \"scala\" \"ocaml\" ];
         perSystem = { config, ... }: {
           _module.args.pkgs = import f.inputs.nixpkgs { inherit system; config.allowUnfree = true; };
-          legacyPackages.ids = map (e: e.vscodeExtUniqueId) config.editors.vscode.extensions;
-          $1
+          legacyPackages.ids = builtins.concatStringsSep \"\\n\" (map (e: e.vscodeExtUniqueId) config.editors.vscode.extensions);
+          legacyPackages.settings = builtins.toJSON config.editors.vscode.settings;
+          $2
         };
       };
-    in builtins.concatStringsSep \"\\n\" out.legacyPackages.\${system}.ids
+    in out.legacyPackages.\${system}.$1
   "
 }
 
 @test "Go brings the official extension by default" {
-  run --separate-stderr declared_ids 'languages.go.enable = true;'
+  run --separate-stderr declared ids 'languages.go.enable = true;'
   assert_success
   assert_output "mkhl.direnv
 usernamehw.errorlens
@@ -155,7 +156,7 @@ premparihar.gotestexplorer"
 }
 
 @test "choosing JetBrains replaces the official Go extension" {
-  run --separate-stderr declared_ids 'languages.go.enable = true; editors.vscode.go = "jetbrains";'
+  run --separate-stderr declared ids 'languages.go.enable = true; editors.vscode.go = "jetbrains";'
   assert_success
   assert_output "mkhl.direnv
 usernamehw.errorlens
@@ -176,7 +177,7 @@ premparihar.gotestexplorer"
 }
 
 @test "several languages in one shell bring all their extensions" {
-  run --separate-stderr declared_ids 'languages = { haskell.enable = true; scala.enable = true; ocaml.enable = true; };'
+  run --separate-stderr declared ids 'languages = { haskell.enable = true; scala.enable = true; ocaml.enable = true; };'
   assert_success
   assert_output "mkhl.direnv
 usernamehw.errorlens
@@ -197,4 +198,24 @@ scala-lang.scala"
   assert_output "dbaeumer.vscode-eslint
 esbenp.prettier-vscode
 astro-build.astro-vscode"
+}
+
+@test "each enabled language brings the settings its extension needs" {
+  run --separate-stderr declared settings 'languages = { nix.enable = true; haskell.enable = true; ocaml.enable = true; };'
+  assert_success
+  run jq -S . <<< "$output"
+  assert_output "$(jq -S . <<< '{
+    "[nix]": { "editor.defaultFormatter": "jnoortheen.nix-ide" },
+    "direnv.restart.automatic": true,
+    "haskell.serverExecutablePath": "haskell-language-server-wrapper",
+    "nix.enableLanguageServer": true,
+    "nix.serverSettings": { "nixd": { "formatting": { "command": ["nixfmt"] } } },
+    "ocaml.sandbox": { "kind": "global" }
+  }')"
+}
+
+@test "a language that is off, and direnv turned off, bring no settings" {
+  run --separate-stderr declared settings 'languages.go.enable = true; editors.vscode.direnv.enable = false;'
+  assert_success
+  assert_output "{}"
 }

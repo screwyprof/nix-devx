@@ -88,8 +88,6 @@ in
     e.jnoortheen.nix-ide
   ];
 
-  # Set `haskell.serverExecutablePath = "haskell-language-server-wrapper"`: otherwise the first start asks how to
-  # get a server, and "Automatically" downloads a toolchain.
   haskell = [
     (m {
       publisher = "haskell";
@@ -116,7 +114,6 @@ in
     e.scala-lang.scala # the grammar, from Metals' extension pack
   ];
 
-  # Set `ocaml.sandbox = { kind = "global"; }`, so the extension takes its tools from the shell.
   ocaml = [
     e.ocamllabs.ocaml-platform
   ];

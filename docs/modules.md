@@ -88,9 +88,6 @@ includes it through `inputsFrom`.
 
 **Tools:** ghc, cabal, haskell-language-server
 
-**VS Code:** set `haskell.serverExecutablePath` to `"haskell-language-server-wrapper"`, so the extension uses the
-shell's server. Otherwise it asks on first start, and "Automatically" downloads a toolchain.
-
 ---
 
 ### languages-scala
@@ -117,15 +114,14 @@ shell's server. Otherwise it asks on first start, and "Automatically" downloads 
 
 **Tools:** ocaml, dune, findlib, ocaml-lsp, ocamlformat, a C compiler
 
-**VS Code:** set `ocaml.sandbox` to `{ "kind": "global" }`, so the extension takes its tools from the shell.
-
 ---
 
 ## Editor Modules
 
 ### editors-vscode
 
-Maps the languages a shell enables onto VS Code extensions. Nothing is installed until a consumer places the result.
+Maps the languages a shell enables onto VS Code extensions and settings. Nothing is installed until a consumer places
+the result.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
@@ -133,7 +129,12 @@ Maps the languages a shell enables onto VS Code extensions. Nothing is installed
 | `direnv.enable` | bool | true | Include `mkhl.direnv` |
 | `errorlens.enable` | bool | true | Include `usernamehw.errorlens` |
 
-**Provides:** `editors.vscode.extensions` (the list), `editors.vscode.extensionsDir` (the same set, packaged)
+**Provides:** `editors.vscode.extensions` (the list), `editors.vscode.extensionsDir` (the same set, packaged),
+`editors.vscode.settings`
+
+`settings` holds only what makes the extensions use the shell's tools (Nix, Haskell, OCaml, direnv). Place it together
+with the extensions. Without it the Haskell extension asks on first start how to get a server, and "Automatically"
+downloads a toolchain.
 
 TypeScript (ESLint, Prettier) and Astro have extensions but no language module. Take them from the library:
 `with inputs.nix-devx.lib.vscodeExtensionsFor pkgs; typescript ++ astro`.
