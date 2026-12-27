@@ -1,0 +1,25 @@
+[
+  {
+    "version": "1.151.1",
+    "commit": "5333c1dd678257d8b3d71cbd683e0923ad2d3d0d",
+    "released": "2026-12-19",
+    "early": "Its only change is a security fix in V8, CVE-2026-143945.",
+    "hashes": {
+      "cli-alpine-arm64": "sha256-qUBNy1hrVFlNfiF9Gsvp+O77NAulp4BYhI3IRYu92Jo=",
+      "cli-alpine-x64": "sha256-gbBWbpo7ACagyvyLcGcllbp4l6P6BkvyoafnDdxiMRo=",
+      "server-linux-arm64": "sha256-djj5/Zu1vBwMz+0J22G+mA0mHrCBp169p/klpznfPZo=",
+      "server-linux-x64": "sha256-YxGDVNuM7xRUlSNitfaN+q6xLInWZ4sNU9cDiEx1Wpg="
+    }
+  },
+  {
+    "version": "1.150.0",
+    "commit": "c1c08d4bc39acf595a956a93846b9cd257d466af",
+    "released": "2026-12-09",
+    "hashes": {
+      "cli-alpine-arm64": "sha256-7vnWS1x4nFA0+fkQU+v8OGJk0W8y5ZAExXS/NN7MyLA=",
+      "cli-alpine-x64": "sha256-9ObF7hoWR5ialvYhN00c9yOxIkX5DVE0jKi9jU1B2sQ=",
+      "server-linux-arm64": "sha256-7lD8wIMdk1004BHL1bIzQgu9f0AMN3Ow55i5k9Rdt/E=",
+      "server-linux-x64": "sha256-6XgNoOUxh7dUkIUCw8ugGNmyVswk64bfYQeZxlnWaVo="
+    }
+  }
+]

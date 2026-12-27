@@ -5,6 +5,9 @@
   flake-parts-lib,
   ...
 }:
+let
+  vscodeRelease = import ./editors/_vscode-release.nix { inherit (inputs) nixpkgs-vscode; };
+in
 {
   flake.flakeModules = {
     languages-go = import ./languages/go.nix;
@@ -42,6 +45,14 @@
   #
   #   (inputs.nix-devx.lib.vscodeCatalog pkgs)."dracula-theme.theme-dracula"
   flake.lib.vscodeCatalog = import ./editors/_vscode-catalog.nix { inherit (inputs) nixpkgs-vscode; };
+
+  # VS Code itself, at the pinned release: the app for the machine you sit at, and the files for `home.file` that keep
+  # Remote-SSH from downloading a server into a home it connects to. The two only work together at the same release.
+  #
+  #   inputs.nix-devx.lib.vscode pkgs             ->  the package, for `programs.vscode.package`
+  #   inputs.nix-devx.lib.vscodeServerFiles pkgs  ->  { ".vscode-server/…" = { source = …; force = true; }; … }
+  flake.lib.vscode = vscodeRelease.app;
+  flake.lib.vscodeServerFiles = vscodeRelease.serverFiles;
 
   # The same extensions, PACKAGED as a directory a consumer can place verbatim — the extension dirs plus
   # the `extensions.json` the server needs.

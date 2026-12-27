@@ -1,8 +1,7 @@
 # The vetted VS Code extensions: `vscode-catalog.json` says which, this builds exactly those.
 # See docs/vscode-catalog.md.
 #
-# Applied with nix-devx's OWN `nixpkgs-vscode` (see flake-modules.nix), so a consumer's nixpkgs or overlays cannot
-# change what is installed. The consumer's `pkgs` decides only the platform and whether unfree is allowed.
+# Applied with nix-devx's OWN `nixpkgs-vscode` (see flake-modules.nix and _vscode-nixpkgs.nix).
 {
   nixpkgs-vscode,
   entries ? builtins.fromJSON (builtins.readFile ./vscode-catalog.json),
@@ -10,15 +9,7 @@
 consumerPkgs:
 let
   inherit (consumerPkgs.stdenv.hostPlatform) system;
-  pkgs = import nixpkgs-vscode {
-    inherit system;
-    # Left out, an impure evaluation reads the user's own overlays.
-    overlays = [ ];
-    config = {
-      allowUnfree = consumerPkgs.config.allowUnfree or false;
-      allowUnfreePredicate = consumerPkgs.config.allowUnfreePredicate or (_: false);
-    };
-  };
+  pkgs = import ./_vscode-nixpkgs.nix { inherit nixpkgs-vscode; } consumerPkgs;
   inherit (pkgs) lib;
 
   fromMarketplace =

@@ -81,6 +81,7 @@ To update or add an entry:
    years of silence is a warning sign.
 2. Change `version`, `released` and, for a marketplace entry, `hash`. For the others, move the commit in `flake.nix`'s
    `nixpkgs-vscode` and run `nix flake lock`. That moves all of them, so evaluation names one that no longer matches.
+   It can also move VS Code itself: see [its own steps](vscode-release.md#checking-and-updating).
    Then run `nix flake update nix-devx` in every directory under `shells/`, which have locks of their own.
 3. Set `downloadsCode` and `note` again from the new version's code.
 4. Run `dev/vscode-catalog-table.sh`, which rewrites the table below.
