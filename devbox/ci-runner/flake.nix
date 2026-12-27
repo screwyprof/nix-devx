@@ -130,9 +130,11 @@
               #
               # A `503 github-launch service unavailable` here is GITHUB's, not this cage's: config.sh
               # retries with backoff and looks like a hang. Check githubstatus.com before debugging.
+              # The token goes in the environment: every user can read a process's arguments.
+              ACTIONS_RUNNER_INPUT_TOKEN="$(cat ${tokenFile})"
+              export ACTIONS_RUNNER_INPUT_TOKEN
               ${runner}/bin/config.sh \
                 --url ${url} \
-                --token "$(cat ${tokenFile})" \
                 --name ci-runner \
                 --labels cage,nixos,aarch64-linux \
                 --no-default-labels \

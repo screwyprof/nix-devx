@@ -37,7 +37,8 @@ git add .    # nix does not see untracked files
 
 Edit it to fit the project and commit it. Then, in the flake's directory, copy it into the project's `session/` tree
 on the node and point the project at it. `--flake` takes an absolute path and is **persisted**, so a later bare `up`
-reuses it — there is no manifest to hand-edit:
+reuses it — there is no manifest to hand-edit. The `operator` revision in the flake is only the default: when the node
+has its own operator ref, `up` builds with that one.
 
 ```
 sudo mkdir -p /work/projects/<name>/session
@@ -58,9 +59,8 @@ into a read-only bind, so updating it is a node-side act.
 | flake | what uses it, or what it is |
 |---|---|
 | [`templates/go`](templates/go/) | cqrs, delegator, funky-pumkin, interactor, payment, prettycov, prettycov-review |
-| [`templates/nix`](templates/nix/) | nix-config, nix-devx |
+| [`templates/nix`](templates/nix/) | nix-devx, and nix-config once it has a cage |
 | [`templates/rust`](templates/rust/) | agent-canvas, angry-reviewer (both are clones of `devbox`) |
-| [`archon`](archon/) | Bun, and two MCP servers |
 | [`ci-runner`](ci-runner/) | the self-hosted GitHub Actions runner for `screwyprof/devbox` |
 | [`devbox`](devbox/) | devbox itself, the one native project; its own flake brings the toolchain |
 | [`devbox-agentic`](devbox-agentic/) | OpenHands Agent Canvas behind Caddy, as services |

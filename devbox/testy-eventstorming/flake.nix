@@ -68,16 +68,12 @@
                 config.languages.rust.devShell
                 config.ai.claude.devShell
               ];
-              # Both diagram extensions need Java. PlantUML also needs Graphviz.
+              # For the terminal: the diagram extensions bring their own Java and Graphviz.
               packages = [
                 pkgs.jdk
                 pkgs.plantuml
                 pkgs.graphviz
               ];
-              shellHook = ''
-                export PLANTUML_JAR="${pkgs.plantuml}/lib/plantuml.jar"
-                export GRAPHVIZ_DOT="${pkgs.graphviz}/bin/dot"
-              '';
             };
           };
 

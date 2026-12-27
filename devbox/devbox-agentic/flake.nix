@@ -4,10 +4,11 @@
   #
   # WHAT RUNS, and why in this shape (docs/SELF_HOSTING.md, OpenHands f7fb0c4):
   #   agent-canvas  `npx @openhands/agent-canvas --public` — brings up the static frontend, the agent
-  #                 server (:18000), the automation backend (:18001) and an ingress proxy on
-  #                 127.0.0.1:8000 that routes by path. `--public` keeps LOCAL_BACKEND_API_KEY OUT of
-  #                 the frontend bundle: the UI prompts for it instead.
-  #   caddy         TLS terminator on :8443 in front of the HTTP-only ingress. Upstream's guide uses
+  #                 server (:18000), the automation backend (:18001) and an ingress proxy on :8000
+  #                 that routes by path. The proxy listens on EVERY interface of the cage and 1.16.0
+  #                 has no option for it, so LOCAL_BACKEND_API_KEY is what guards it. `--public` keeps
+  #                 that key OUT of the frontend bundle: the UI prompts for it instead.
+  #   caddy         TLS terminator on 127.0.0.1:8443 in front of the HTTP-only ingress. Upstream's guide uses
   #                 nginx + Let's Encrypt for a public host; a cage is reached over an SSH tunnel, so
   #                 Caddy's internal CA for `localhost` is the right analogue — and Safari refuses
   #                 Secure cookies over plain http://localhost, which is what forces TLS at all.
@@ -92,7 +93,7 @@
           { config, pkgs, ... }:
           let
             # Reached over an SSH tunnel, so `localhost` is the right name and Caddy's internal CA is
-            # the right issuer — no public DNS, no ACME. Trust the root once, per the README:
+            # the right issuer — no public DNS, no ACME. Trust its root certificate once:
             #   ~/.local/share/caddy/pki/authorities/local/root.crt
             caddyfile = pkgs.writeText "Caddyfile" ''
               {
@@ -101,13 +102,15 @@
               }
 
               localhost:8443 {
+                # The site address names the certificate; without `bind` Caddy listens on every interface.
+                bind 127.0.0.1
                 tls internal
                 reverse_proxy 127.0.0.1:8000
               }
             '';
 
             # A boot-time user unit gets NO devShell PATH and NO secrets in its environment — that is
-            # the documented consequence of the linger floor (docs/decisions.md, 2026-08-04). So the
+            # the documented consequence of the linger floor (the devbox repo's docs/decisions.md, 2026-08-04). So the
             # unit builds both explicitly: an absolute PATH, and secrets sourced from the file devbox
             # writes. `set -a` exports every name it defines without this script naming any of them.
             claudeUnrestricted = inputs.nix-devx.lib.mkClaude {
@@ -171,7 +174,9 @@
                 printf '{"hasCompletedOnboarding":true}\n' >"$claude_json"
               fi
 
-              exec npx --yes @openhands/agent-canvas --public
+              # Pinned: this process holds the tokens, so a new release must not start by itself. 1.17.0 and
+              # later need Node 24, so raise the version and `nodejs_22` together.
+              exec npx --yes @openhands/agent-canvas@1.16.0 --public
             '';
           in
           (inputs.operator.homeConfigurations.devbox-cage.extendModules {
@@ -183,7 +188,7 @@
 
                 systemd.user.services.agent-canvas = {
                   Unit = {
-                    Description = "OpenHands Agent Canvas (ingress 127.0.0.1:8000)";
+                    Description = "OpenHands Agent Canvas (ingress :8000)";
                     After = [ "network.target" ];
                   };
                   Service = {
@@ -198,7 +203,7 @@
 
                 systemd.user.services.caddy = {
                   Unit = {
-                    Description = "Caddy TLS terminator :8443 -> 127.0.0.1:8000";
+                    Description = "Caddy TLS terminator 127.0.0.1:8443 -> 127.0.0.1:8000";
                     After = [ "agent-canvas.service" ];
                     Wants = [ "agent-canvas.service" ];
                   };
