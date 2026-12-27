@@ -1,6 +1,7 @@
 # Templates
 
-nix-devx provides project templates for quick setup.
+nix-devx provides project templates for quick setup. They work for anyone; the flakes and
+templates under `devbox/` are one person's setup.
 
 ```bash
 # List all available templates

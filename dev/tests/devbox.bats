@@ -1,0 +1,55 @@
+#!/usr/bin/env bats
+
+# --no-update-lock-file: a lock that does not match its flake.nix fails instead of being resolved in memory.
+#
+# What devbox reads from every session flake under devbox/: a shell, and a home that IS a derivation. Evaluated
+# only: the homes are aarch64-linux.
+
+bats_require_minimum_version 1.5.0
+
+setup() {
+  bats_load_library bats-support
+  bats_load_library bats-assert
+  DEVBOX="$(cd "$BATS_TEST_DIRNAME/../../devbox" && pwd)"
+}
+
+# .drvPath, not .name: a shell has its name even when one of its packages is broken.
+drv_path() {
+  nix eval --no-update-lock-file --raw "path:$DEVBOX/$1#$2.drvPath"
+}
+
+@test "every session flake has a shell and an activatable home" {
+  flakes=("$DEVBOX"/*/flake.nix "$DEVBOX"/templates/*/flake.nix)
+  assert [ -e "${flakes[0]}" ]
+
+  for flake in "${flakes[@]}"; do
+    name="${flake#"$DEVBOX/"}"
+    name="${name%/flake.nix}"
+    run --separate-stderr drv_path "$name" devShells.aarch64-linux.default
+    assert_success
+    assert_output --partial -nix-shell.drv
+    run --separate-stderr drv_path "$name" devbox.aarch64-linux.home
+    assert_success
+    assert_output --partial -home-manager-generation.drv
+  done
+}
+
+# session <template> -> a session flake made from it, in the current directory
+session() {
+  cd "$BATS_TEST_TMPDIR"
+  nix flake init -t "path:$DEVBOX#$1"
+}
+
+@test "the go template gives a Go 1.27 session" {
+  session go
+  run nix develop --ignore-environment --keep HOME --no-update-lock-file --command go version
+  assert_success
+  assert_output --partial 'go version go1.27.'
+}
+
+@test "the rust template gives a Rust session" {
+  session rust
+  run nix develop --ignore-environment --keep HOME --no-update-lock-file --command cargo --version
+  assert_success
+  assert_output --partial 'cargo 1.'
+}
