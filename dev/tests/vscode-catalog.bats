@@ -232,12 +232,6 @@ check() { run "$CHECK" "$BATS_TEST_TMPDIR/catalog.json" "$BATS_TEST_TMPDIR/respo
   assert_output "a.b 1.3.0: PROBLEM released less than 14 days ago"
 }
 
-@test "check: a reason for every version is written as such" {
-  marketplace 1.3.0 3 '{ "early": { "version": "*", "why": "verified publisher" } }'
-  check
-  assert_success
-}
-
 @test "check: refuses a pre-release" {
   marketplace 1.2.0 20
   check

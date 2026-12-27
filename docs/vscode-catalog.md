@@ -13,6 +13,7 @@ What it does not stop:
 
 - `lib.vscodeServerExtensions` and `lib.vscodeServerHomeModule` package whatever list you pass them. Take the
   extensions from the catalog.
+- An extension taken from your own `pkgs.vscode-extensions` is neither checked nor changed as described below.
 - Pointing `nix-devx`'s `nixpkgs-vscode` input elsewhere, with `follows` or an override. The version is still checked,
   the content is not. Leave that input alone.
 - This repo's own dev container, which names extensions without a version, two of them not listed.
@@ -27,7 +28,7 @@ What it does not stop:
 | `publisherDomain` | the domain the marketplace verified for the publisher, or null |
 | `downloadsCode` | can it, as packaged, fetch and run code no hash covers: `no` (none found), `asks` first, `yes` |
 | `note` | what else it runs or contacts |
-| `early` | `why` a release younger than 14 days is accepted, and for which `version` (`*`: every one) |
+| `early` | `why` a release younger than 14 days is accepted, and for which `version` |
 | `hash`, or `platforms` | the marketplace file; without either it comes from `nixpkgs-vscode` |
 | `leftOut` | extensions it would bring along, which we do not install |
 | `unfree` | set for a marketplace file with an unfree license, so it needs `allowUnfree` |
@@ -90,7 +91,7 @@ To update or add an entry:
 
 | Extension | Version | Released | Verified domain | Runs downloaded code | Note |
 |---|---|---|---|---|---|
-| [anthropic.claude-code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) | 2.1.358 | 2026-12-24 | anthropic.com | asks | Bundles its own `claude`, which talks to Anthropic and can install plugins you accept. New chats may start in Auto mode: `claudeCode.initialPermissionMode`. Under 14 days old when listed: Several releases a week from a verified publisher; kept in step with the CLI. |
+| [anthropic.claude-code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) | 2.1.358 | 2026-12-24 | anthropic.com | asks | Bundles its own `claude`, which talks to Anthropic and can install plugins you accept. New chats may start in Auto mode: `claudeCode.initialPermissionMode`. Under 14 days old when listed: Its bundled `claude` matches the checksum Anthropic publishes. |
 | [astro-build.astro-vscode](https://marketplace.visualstudio.com/items?itemName=astro-build.astro-vscode) | 2.17.7 | 2026-12-10 | astro.build | no | Runs the project's Prettier and its Astro integrations once you trust the project. |
 | [contextmapper.context-mapper-vscode-extension](https://marketplace.visualstudio.com/items?itemName=contextmapper.context-mapper-vscode-extension) | 6.12.0 | 2024-08-30 | **none** | no | Ships a Java language server with old libraries. Runs `dot` for diagrams. Never run a stranger's Freemarker template. |
 | [dbaeumer.vscode-eslint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) | 3.0.34 | 2026-07-16 | microsoft.com | no | Runs the project's ESLint, config and plugins once you trust the project. |

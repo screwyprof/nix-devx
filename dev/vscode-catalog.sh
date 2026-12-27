@@ -44,7 +44,7 @@ report="$(jq -r --slurpfile catalog "$catalog" --argjson min "$min_age_days" '
              | select($have | index("universal") | not)
              | ("linux-arm64", "linux-x64", "darwin-arm64") | select(. as $p | $have | index($p) | not)
              | "PROBLEM no build for \(.)" ),
-           ( select(($v | age) < $min and ($e.early.version | . != "*" and . != $e.version))
+           ( select(($v | age) < $min and $e.early.version != $e.version)
              | "PROBLEM released less than \($min) days ago" )
          end ),
        ( (if $x.publisher.isDomainVerified then $x.publisher.domain else null end) as $d

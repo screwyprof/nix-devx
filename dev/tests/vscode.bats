@@ -242,8 +242,11 @@ assert_settings() {
       "ocaml.dune.autoDetect": false }'
 }
 
-@test "a language that is off, and direnv turned off, bring no settings" {
-  run --separate-stderr declared settings 'editors.vscode.direnv.enable = false;'
+@test "languages that are off bring no settings, beside one that is on or alone" {
+  local off='editors.vscode.direnv.enable = false;'
+  assert_settings "$off languages.nix.enable = false; languages.rust.enable = true;" \
+    '{ "rust-analyzer.server.path": "rust-analyzer" }'
+  run --separate-stderr declared settings "$off"
   assert_success
   assert_output "{}"
 }

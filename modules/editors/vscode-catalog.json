@@ -6,8 +6,8 @@
     "downloadsCode": "asks",
     "note": "Bundles its own `claude`, which talks to Anthropic and can install plugins you accept. New chats may start in Auto mode: `claudeCode.initialPermissionMode`.",
     "early": {
-      "version": "*",
-      "why": "Several releases a week from a verified publisher; kept in step with the CLI."
+      "version": "2.1.358",
+      "why": "Its bundled `claude` matches the checksum Anthropic publishes."
     }
   },
   "astro-build.astro-vscode": {
