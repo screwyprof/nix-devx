@@ -93,6 +93,13 @@ expr_of() {
   assert_output "modules/editors/_vscode-catalog.nix"
 }
 
+@test "the table in the docs matches the catalog" {
+  cp "$FLAKE_ROOT/docs/vscode-catalog.md" "$BATS_TEST_TMPDIR/doc.md"
+  "$FLAKE_ROOT/dev/vscode-catalog-table.sh" "$BATS_TEST_TMPDIR/doc.md"
+  run diff "$FLAKE_ROOT/docs/vscode-catalog.md" "$BATS_TEST_TMPDIR/doc.md"
+  assert_success
+}
+
 # The check script against a made-up marketplace: extension a.b, vetted at 1.0.0.
 marketplace() {
   local day; day() { date -u -d "$1 days ago" +%Y-%m-%dT00:00:00Z; }
