@@ -1,11 +1,11 @@
 # The ONE claude definition: package, settings and token loading. The `ai-claude` devShells and home-manager
 # consumers (`flake.lib.mkClaude`) both build from it, so the two cannot drift.
-{ nixpkgs-master }:
+{ nixpkgs-claude }:
 {
   pkgs,
-  # Master runs ahead of the channel; evaluated against its own nixpkgs, see `package` in ./_claude.nix.
+  # Evaluated against its own nixpkgs, see `package` in ./_claude.nix.
   package ?
-    (import nixpkgs-master {
+    (import nixpkgs-claude {
       inherit (pkgs.stdenv.hostPlatform) system;
       config.allowUnfree = true;
     }).claude-code,

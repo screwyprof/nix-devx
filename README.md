@@ -67,6 +67,7 @@ nix develop "github:screwyprof/nix-devx?dir=shells/go" --no-write-lock-file
 
 - **[Modules Reference](docs/modules.md)** - All modules and options
 - **[VS Code catalog](docs/vscode-catalog.md)** - The vetted extensions, and how to add or update one
+- **[Claude Code version](docs/claude-release.md)** - The pinned version, and how to check and move it
 - **[Templates](docs/templates.md)** - Available templates
 - **[Dev Shells](docs/shells.md)** - Ad-hoc dev environments
 - **[Dev Container Patterns](docs/devcontainer.md)** - Host vs container setup

@@ -1,6 +1,6 @@
-# Applied with nix-devx's OWN `nixpkgs-master` (see flake-modules.nix), so the default claude-code comes from
-# nixpkgs master whichever flake imports this module. `_`-prefixed so import-tree does not load it raw.
-{ nixpkgs-master }:
+# Applied with nix-devx's OWN `nixpkgs-claude` (see flake-modules.nix), so the default claude-code is the pinned one
+# whichever flake imports this module. `_`-prefixed so import-tree does not load it raw.
+{ nixpkgs-claude }:
 { lib, flake-parts-lib, ... }:
 let
   inherit (lib)
@@ -10,7 +10,7 @@ let
     types
     ;
 
-  mkClaude = import ./_mk-claude.nix { inherit nixpkgs-master; };
+  mkClaude = import ./_mk-claude.nix { inherit nixpkgs-claude; };
 
   # The settings go through shellHook, not mkShell's `env`: consumers compose this shell with `inputsFrom`,
   # which merges `shellHook` but drops `env`. The token is NOT here — only the wrapper loads it.
@@ -82,19 +82,18 @@ in
         # `inputs.nixpkgs.follows`, so a manifest vendored here always meets a nixpkgs of a different
         # era, and the mismatch cannot fail at eval — only in installPhase, on their lock bump.
         #
-        # What runs ahead of the channel instead: the WHOLE package from nixpkgs master, evaluated against
-        # master's own nixpkgs — so the manifest and the nixpkgs reading it are always locked together,
-        # which is exactly what the vendored manifest could not guarantee. The channel lags master by a
-        # day or two, and by much longer when Hydra stalls (2026-12-23: unstable had 2.1.347 while Opus 5.6
-        # needed 2.1.354). It moves when nix-devx's lock does; a consumer can still set its own package.
+        # Instead: the WHOLE package from one pinned nixpkgs commit, evaluated against that nixpkgs — so the
+        # manifest and the nixpkgs reading it are always locked together, which is exactly what the vendored
+        # manifest could not guarantee. The commit may be ahead of the channel, which can lack the claude a new
+        # model needs. It moves only by hand (docs/claude-release.md); a consumer can still set its own package.
         package = mkOption {
           type = types.package;
           default =
-            (import nixpkgs-master {
+            (import nixpkgs-claude {
               inherit system;
               config.allowUnfree = true;
             }).claude-code;
-          defaultText = lib.literalExpression "nixpkgs master's claude-code";
+          defaultText = lib.literalExpression "claude-code from nix-devx's nixpkgs-claude";
           description = "The claude-code package the wrapper and both devShells run.";
         };
 

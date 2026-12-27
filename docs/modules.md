@@ -188,7 +188,9 @@ nothing unless that variable is set, so entering the shell never seeds state in 
 would turn the behaviour ON rather than off, and there is no way to express "off" other than omitting
 the variable. They are therefore not configurable.
 
-**Note:** the default `ai.claude.package` is claude-code from nixpkgs master, imported with unfree allowed inside the module, so a consumer needs `allowUnfree = true` only if it sets its own `ai.claude.package` from its own `pkgs`.
+**Version:** the default `ai.claude.package` is [pinned and checked](claude-release.md), whatever nixpkgs you use. It is
+imported with unfree allowed inside the module, so a consumer needs `allowUnfree = true` only if it sets its own
+`ai.claude.package` from its own `pkgs`.
 
 See [devcontainer.md](devcontainer.md) for host vs container setup with unrestricted mode.
 
