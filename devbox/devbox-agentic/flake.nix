@@ -147,8 +147,9 @@
                 ]
               }
               # The ACP agent (`agent_kind = "acp"`, server `claude-code`) runs `@agentclientprotocol/claude-agent-acp`,
-              # which ignores PATH: without this it starts the claude that npm downloads with it.
-              export CLAUDE_CODE_EXECUTABLE=${claudeUnrestricted}/bin/claude
+              # which ignores PATH: without this it starts the claude that npm downloads with it. Not the unrestricted
+              # one: the adapter passes the permission mode itself.
+              export CLAUDE_CODE_EXECUTABLE=${inputs.nix-devx.lib.mkClaude { inherit pkgs; }}/bin/claude
               if [ -r /run/devbox/secrets.env ]; then
                 set -a; . /run/devbox/secrets.env; set +a
               fi
