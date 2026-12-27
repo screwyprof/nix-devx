@@ -70,6 +70,7 @@ Remote-SSH ([details](docs/modules.md#editors-vscode)).
 
 - **[Modules Reference](docs/modules.md)** - All modules and options
 - **[VS Code catalog](docs/vscode-catalog.md)** - The vetted extensions, and how to add or update one
+- **[VS Code version](docs/vscode-release.md)** - The pinned app and its server, and how to check and move them
 - **[Claude Code version](docs/claude-release.md)** - The pinned version, and how to check and move it
 - **[Templates](docs/templates.md)** - Available templates
 - **[Dev Shells](docs/shells.md)** - Ad-hoc dev environments
