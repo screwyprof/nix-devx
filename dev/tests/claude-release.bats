@@ -1,17 +1,26 @@
 #!/usr/bin/env bats
 
 # Which claude a consumer gets changes only when someone moves the pin, and dev/claude-release.sh accepts a pin only
-# when Anthropic signed its checksums. The fixtures are Anthropic's own published files.
+# when Anthropic signed its checksums. The fixtures are the key and the signature Anthropic published for the pinned
+# release, so moving the pin fails here until its own signature is saved.
+
+setup_file() {
+  ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
+  NIXPKGS="$(nix eval --impure --raw --expr "(builtins.getFlake \"git+file://$ROOT\").inputs.nixpkgs-claude.outPath")"
+  MANIFEST="$NIXPKGS/pkgs/by-name/cl/claude-code/manifest.zst.json"
+  VERSION="$(jq -r .version "$MANIFEST")"
+  export ROOT MANIFEST VERSION
+}
 
 setup() {
   bats_load_library bats-support
   bats_load_library bats-assert
 
-  ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
   cp -r "$BATS_TEST_DIRNAME/fixtures/claude-release" "$BATS_TEST_TMPDIR/published"
   PUBLISHED="$BATS_TEST_TMPDIR/published"
   PINNED="$BATS_TEST_TMPDIR/pinned.json"
-  cp "$PUBLISHED/claude-code-releases/2.1.355/manifest.zst.json" "$PINNED"
+  RELEASE="$PUBLISHED/claude-code-releases/$VERSION"
+  install -m 644 "$MANIFEST" "$PINNED"
 }
 
 check() {
@@ -23,11 +32,12 @@ check() {
 sign_with_own_key() {
   export GNUPGHOME="$BATS_TEST_TMPDIR/own"
   mkdir -m 700 "$GNUPGHOME"
+  echo no-secmem-warning > "$GNUPGHOME/gpg.conf"
   gpg --quiet --batch "$@" --passphrase '' \
     --quick-gen-key 'Anthropic <security@anthropic.com>' default default "${KEY_EXPIRES:-0}"
   gpg --armor --export > "$PUBLISHED/keys/claude-code.asc"
   gpg --quiet --batch "$@" --yes --detach-sign \
-    -o "$PUBLISHED/claude-code-releases/2.1.355/manifest.zst.json.sig" "$PINNED"
+    -o "$RELEASE/manifest.zst.json.sig" "$PINNED"
   OWN="$(gpg --list-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')"
   sed "s/^fingerprint=.*/fingerprint=$OWN/" "$ROOT/dev/claude-release.sh" > "$BATS_TEST_TMPDIR/trusts-own.sh"
 }
@@ -57,24 +67,24 @@ check_trusting_own_key() {
   done
 }
 
-@test "check: accepts a manifest Anthropic signed" {
-  check
+@test "check: accepts the pinned release" {
+  run "$ROOT/dev/claude-release.sh" "" "file://$PUBLISHED"
   assert_success
-  assert_line --regexp '^claude-code 2\.1\.355: signed by Anthropic, released 2026-12-22, [0-9]+ days ago$'
+  assert_line --regexp "^claude-code $VERSION: signed by Anthropic, released [0-9-]{10}, [0-9]+ days ago\$"
 }
 
 @test "check: refuses a pinned checksum that Anthropic did not sign" {
-  jq '.platforms["darwin-arm64"].checksum = "0"' "$PUBLISHED/claude-code-releases/2.1.355/manifest.zst.json" > "$PINNED"
+  jq '.platforms["darwin-arm64"].checksum = "0"' "$MANIFEST" > "$PINNED"
   check
   assert_failure
-  assert_output "claude-code 2.1.355: PROBLEM not signed by Anthropic"
+  assert_output "claude-code $VERSION: PROBLEM not signed by Anthropic"
 }
 
 @test "check: refuses a signature by another key" {
   sign_with_own_key
   check
   assert_failure
-  assert_output "claude-code 2.1.355: PROBLEM not signed by Anthropic"
+  assert_output "claude-code $VERSION: PROBLEM not signed by Anthropic"
 }
 
 @test "check: refuses the right key once it is revoked" {
@@ -86,21 +96,21 @@ check_trusting_own_key() {
   gpg --armor --export > "$PUBLISHED/keys/claude-code.asc"
   check_trusting_own_key
   assert_failure
-  assert_output "claude-code 2.1.355: PROBLEM not signed by Anthropic"
+  assert_output "claude-code $VERSION: PROBLEM not signed by Anthropic"
 }
 
 @test "check: refuses the right key once it has expired" {
   KEY_EXPIRES=1d sign_with_own_key --faked-system-time 20260101T000000
   check_trusting_own_key
   assert_failure
-  assert_output "claude-code 2.1.355: PROBLEM not signed by Anthropic"
+  assert_output "claude-code $VERSION: PROBLEM not signed by Anthropic"
 }
 
 @test "check: refuses the right key once its signature has expired" {
   sign_with_own_key --faked-system-time 20260101T000000 --default-sig-expire 1d
   check_trusting_own_key
   assert_failure
-  assert_output "claude-code 2.1.355: PROBLEM not signed by Anthropic"
+  assert_output "claude-code $VERSION: PROBLEM not signed by Anthropic"
 }
 
 @test "check: says why when the published key is not a key" {
@@ -111,7 +121,7 @@ check_trusting_own_key() {
 }
 
 @test "check: fails when nothing is published for the version" {
-  jq '.version = "9.9.9"' "$PUBLISHED/claude-code-releases/2.1.355/manifest.zst.json" > "$PINNED"
+  jq '.version = "9.9.9"' "$MANIFEST" > "$PINNED"
   check
   assert_failure 37 # curl: no such file
 }

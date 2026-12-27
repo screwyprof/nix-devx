@@ -109,15 +109,12 @@
               }
             '';
 
+            claude = inputs.nix-devx.lib.mkClaude { inherit pkgs; };
+
             # A boot-time user unit gets NO devShell PATH and NO secrets in its environment — that is
             # the documented consequence of the linger floor (the devbox repo's docs/decisions.md, 2026-08-04). So the
             # unit builds both explicitly: an absolute PATH, and secrets sourced from the file devbox
             # writes. `set -a` exports every name it defines without this script naming any of them.
-            claudeUnrestricted = inputs.nix-devx.lib.mkClaude {
-              inherit pkgs;
-              skipPermissions = true;
-            };
-
             startAgentCanvas = pkgs.writeShellScript "agent-canvas-start" ''
               set -euo pipefail
               # `bash` is not optional: npm spawns `sh` to run a package's install scripts, and without
@@ -125,14 +122,6 @@
               # are the same class — npm shells out to them for tarballs.
               export PATH=${
                 pkgs.lib.makeBinPath [
-                  # The devShell has claude; without this the UNIT does not, and the unit is what the agent
-                  # server inherits.
-                  #
-                  # THE WRAPPER, not `pkgs.claude-code`: ACP is non-interactive, so a permission prompt
-                  # has no tty and the turn hangs. `claudeUnrestricted` always passes
-                  # `--dangerously-skip-permissions`. Recovered from the pre-existing agent-canvas
-                  # bootstrap, whose flake made the same call for the same stated reason.
-                  claudeUnrestricted
                   pkgs.bash
                   pkgs.nodejs_22
                   pkgs.uv
@@ -147,9 +136,9 @@
                 ]
               }
               # The ACP agent (`agent_kind = "acp"`, server `claude-code`) runs `@agentclientprotocol/claude-agent-acp`,
-              # which ignores PATH: without this it starts the claude that npm downloads with it. Not the unrestricted
-              # one: the adapter passes the permission mode itself.
-              export CLAUDE_CODE_EXECUTABLE=${inputs.nix-devx.lib.mkClaude { inherit pkgs; }}/bin/claude
+              # which starts the claude that npm downloads with it unless this names another. The adapter passes the
+              # permission mode itself.
+              export CLAUDE_CODE_EXECUTABLE=${claude}/bin/claude
               if [ -r /run/devbox/secrets.env ]; then
                 set -a; . /run/devbox/secrets.env; set +a
               fi

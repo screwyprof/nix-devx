@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Check that Anthropic signed the checksums of the pinned claude-code, and say how old the release is.
-# Usage: dev/claude-release.sh [manifest.zst.json] [base URL]
+# Usage: dev/claude-release.sh [manifest.zst.json, default: the pinned one] [base URL]
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -25,6 +25,7 @@ curl -fsS "$base/claude-code-releases/$version/manifest.zst.json.sig" -o "$work/
 
 export GNUPGHOME="$work/gnupg"
 mkdir -m 700 "$GNUPGHOME"
+echo no-secmem-warning > "$GNUPGHOME/gpg.conf" # a cage cannot lock memory; nothing here is secret
 gpg --quiet --batch --import "$work/key.asc"
 status="$(gpg --batch --status-fd 1 --verify "$work/sig" "$manifest" 2> /dev/null)" || true
 
