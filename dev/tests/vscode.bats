@@ -133,7 +133,7 @@ declared() {
       system = builtins.currentSystem;
       out = f.inputs.flake-parts.lib.mkFlake { inputs = f.inputs // { self = f; }; } {
         systems = [ system ];
-        imports = [ f.flakeModules.editors-vscode ] ++ map (l: f.flakeModules.\"languages-\${l}\") [ \"go\" \"haskell\" \"nix\" \"scala\" \"ocaml\" ];
+        imports = [ f.flakeModules.editors-vscode ] ++ map (l: f.flakeModules.\"languages-\${l}\") [ \"go\" \"haskell\" \"nix\" \"rust\" \"scala\" \"ocaml\" ];
         perSystem = { config, ... }: {
           _module.args.pkgs = import f.inputs.nixpkgs { inherit system; config.allowUnfree = true; };
           legacyPackages.ids = builtins.concatStringsSep \"\\n\" (map (e: e.vscodeExtUniqueId) config.editors.vscode.extensions);
@@ -200,18 +200,31 @@ esbenp.prettier-vscode
 astro-build.astro-vscode"
 }
 
-@test "each enabled language brings the settings its extension needs" {
-  run --separate-stderr declared settings 'languages = { nix.enable = true; haskell.enable = true; ocaml.enable = true; };'
+# The settings JSON for perSystem config $1 must equal $2.
+assert_settings() {
+  run --separate-stderr declared settings "$1"
   assert_success
   run jq -S . <<< "$output"
-  assert_output "$(jq -S . <<< '{
+  assert_output "$(jq -S . <<< "$2")"
+}
+
+# One language at a time, so a setting filed under the wrong one shows.
+@test "each enabled language brings the settings its extension needs" {
+  local off='editors.vscode.direnv.enable = false;'
+  assert_settings "$off languages.nix.enable = true;" '{
     "[nix]": { "editor.defaultFormatter": "jnoortheen.nix-ide" },
-    "direnv.restart.automatic": true,
-    "haskell.serverExecutablePath": "haskell-language-server-wrapper",
     "nix.enableLanguageServer": true,
-    "nix.serverSettings": { "nixd": { "formatting": { "command": ["nixfmt"] } } },
-    "ocaml.sandbox": { "kind": "global" }
-  }')"
+    "nix.serverSettings": { "nixd": { "formatting": { "command": ["nixfmt"] } } }
+  }'
+  assert_settings "$off languages.haskell.enable = true;" \
+    '{ "haskell.serverExecutablePath": "haskell-language-server-wrapper" }'
+  assert_settings "$off languages.ocaml.enable = true;" '{ "ocaml.sandbox": { "kind": "global" } }'
+  assert_settings "$off languages.rust.enable = true;" '{ "rust-analyzer.server.path": "rust-analyzer" }'
+}
+
+@test "direnv's setting comes along with a language's" {
+  assert_settings 'languages.ocaml.enable = true;' \
+    '{ "direnv.restart.automatic": true, "ocaml.sandbox": { "kind": "global" } }'
 }
 
 @test "a language that is off, and direnv turned off, bring no settings" {

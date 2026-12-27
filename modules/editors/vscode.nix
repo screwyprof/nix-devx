@@ -58,9 +58,11 @@ in
           "nix.enableLanguageServer" = true;
           "nix.serverSettings".nixd.formatting.command = [ "nixfmt" ];
         };
-        # Otherwise the first start asks how to get a server, and "Automatically" downloads a toolchain.
+        # Otherwise the first start asks how to get a server, and "Automatically" means GHCup, not this shell.
         haskell."haskell.serverExecutablePath" = "haskell-language-server-wrapper";
         ocaml."ocaml.sandbox".kind = "global";
+        # nixpkgs points the extension at its own rust-analyzer, which a custom `languages.rust.toolchain` may not match.
+        rust."rust-analyzer.server.path" = "rust-analyzer";
       };
     in
     {
@@ -120,7 +122,7 @@ in
           readOnly = true;
           description = ''
             VS Code settings the extensions above need to use this shell's tools. Inert like `extensions`.
-            Override with `config.editors.vscode.settings // { … }`.
+            Override with `config.editors.vscode.settings // { … }`, which replaces a nested value whole.
           '';
         };
 
@@ -149,7 +151,7 @@ in
         ++ optionals (config.ai.claude.enable or false) [ pkgs.vscode-extensions.anthropic.claude-code ]
         ++ concatMap (name: optionals (enabled name) sets.${name}) (builtins.attrNames sets);
 
-      # The restart lets extensions pick up a changed devShell without reloading the window.
+      # Extensions see a changed devShell only after a restart. In a remote window direnv reloads the whole window.
       config.editors.vscode.settings =
         optionalAttrs cfg.direnv.enable { "direnv.restart.automatic" = true; }
         // mergeAttrsList (

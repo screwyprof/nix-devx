@@ -132,9 +132,12 @@ the result.
 **Provides:** `editors.vscode.extensions` (the list), `editors.vscode.extensionsDir` (the same set, packaged),
 `editors.vscode.settings`
 
-`settings` holds only what makes the extensions use the shell's tools (Nix, Haskell, OCaml, direnv). Place it together
-with the extensions. Without it the Haskell extension asks on first start how to get a server, and "Automatically"
-downloads a toolchain.
+`settings` holds only what makes the extensions use the shell's tools (Nix, Rust, Haskell, OCaml, direnv). Place it
+together with the extensions:
+
+- Without it, the Haskell extension asks on first start how to get a server.
+- With it, VS Code restarts the extensions without asking when the dev shell changes. A remote window reloads.
+- A custom Rust toolchain must include `rust-analyzer`.
 
 TypeScript (ESLint, Prettier) and Astro have extensions but no language module. Take them from the library:
 `with inputs.nix-devx.lib.vscodeExtensionsFor pkgs; typescript ++ astro`.
@@ -148,6 +151,8 @@ editors.vscode.go = "jetbrains";
 
 **Outside a shell:** `nix-devx.lib.vscodeExtensionsFor pkgs` returns the lists `go`, `goJetbrains`, `rust`, `nix`,
 `haskell`, `scala`, `ocaml`, `typescript` and `astro`. Take `go` or `goJetbrains`, not both.
+There is no matching list of settings: set `haskell.serverExecutablePath`, `ocaml.sandbox` and
+`rust-analyzer.server.path` yourself, as `modules/editors/vscode.nix` does.
 
 ---
 

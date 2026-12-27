@@ -78,7 +78,7 @@ in
   goJetbrains = [ goland ] ++ goTesting; # UNFREE
 
   rust = [
-    e.rust-lang.rust-analyzer # a THIN CLIENT: the analyzer binary comes from the devShell
+    e.rust-lang.rust-analyzer # nixpkgs points it at its own analyzer; `editors.vscode.settings` at the devShell's
     e.tamasfe.even-better-toml
     e.vadimcn.vscode-lldb
     e.fill-labs.dependi # UNFREE
