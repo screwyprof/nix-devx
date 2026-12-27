@@ -30,6 +30,24 @@ in
       # Export the toolchain bin dir so cargo-fmt and cargo-clippy are resolvable.
       toolchainBin = if cfg.toolchain != null then "${cfg.toolchain}/bin" else "${pkgs.cargo}/bin";
 
+      # The LLVM that rustc itself uses: coverage data is only readable by the matching version.
+      llvmBin = "${lib.getBin pkgs.rustc.llvmPackages.llvm}/bin";
+
+      # cargo-llvm-cov's `issue520` test expects the build-dir layout cargo had before 1.100, so nixpkgs cannot build
+      # it there. Only then is it overridden: anywhere else the cached build is used. Drop this once nixpkgs carries
+      # https://github.com/NixOS/nixpkgs/pull/607606.
+      cargoLlvmCov =
+        if
+          pkgs.cargo-llvm-cov.version == "0.9.4"
+          && lib.versionAtLeast pkgs.rustc.version "1.100"
+          && !(lib.elem "--skip=issue520" (pkgs.cargo-llvm-cov.checkFlags or [ ]))
+        then
+          pkgs.cargo-llvm-cov.overrideAttrs (old: {
+            checkFlags = (old.checkFlags or [ ]) ++ [ "--skip=issue520" ];
+          })
+        else
+          pkgs.cargo-llvm-cov;
+
     in
     {
       options.languages.rust = {
@@ -85,7 +103,9 @@ in
             Include cargo-llvm-cov and lcov for code coverage.
 
             cargo-llvm-cov requires matching LLVM versions between the profiler tools
-            and the compiler. With a fenix toolchain, include the llvm-tools component.
+            and the compiler. The default toolchain is set up for it; with a fenix toolchain, include the
+            llvm-tools component. To use another LLVM, export LLVM_COV and LLVM_PROFDATA from your shellHook: a value
+            set as a shell attribute is overwritten.
           '';
         };
 
@@ -121,7 +141,7 @@ in
                 pkgs.cargo-watch
               ]
               ++ optionals cfg.coverage [
-                pkgs.cargo-llvm-cov
+                cargoLlvmCov
                 pkgs.lcov
               ];
 
@@ -130,17 +150,27 @@ in
               # through inputsFrom, so this is the only reliable place to set them.
               export CARGO_HOME=''${CARGO_HOME:-${cfg.cargoHome}}
               mkdir -p "$CARGO_HOME"
+              ${lib.optionalString cfg.coverage (
+                # An outer shell's values belong to its own rustc, so they are never kept.
+                if cfg.toolchain == null then
+                  ''
+                    # nixpkgs' rustc has no llvm-tools component, which is where cargo-llvm-cov looks.
+                    export LLVM_COV=${llvmBin}/llvm-cov LLVM_PROFDATA=${llvmBin}/llvm-profdata
+                  ''
+                else
+                  "unset LLVM_COV LLVM_PROFDATA"
+              )}
               export RUST_BACKTRACE=''${RUST_BACKTRACE:-full}
               export CARGO_NET_GIT_FETCH_WITH_CLI=''${CARGO_NET_GIT_FETCH_WITH_CLI:-true}
               export CARGO_HTTP_MULTIPLEXING=''${CARGO_HTTP_MULTIPLEXING:-true}
               ${
                 if cfg.toolchain == null then
                   ''
-                    export RUST_SRC_PATH=''${RUST_SRC_PATH:-${pkgs.rustPlatform.rustLibSrc}}
+                    export RUST_SRC_PATH=${pkgs.rustPlatform.rustLibSrc}
                   ''
                 else
                   ''
-                    export RUST_SRC_PATH=''${RUST_SRC_PATH:-${cfg.toolchain}/lib/rustlib/src/rust/library}
+                    export RUST_SRC_PATH=${cfg.toolchain}/lib/rustlib/src/rust/library
                   ''
               }
 

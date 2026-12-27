@@ -110,3 +110,20 @@ teardown() {
   run nix develop "$FLAKE_ROOT#rust-nested" --command cargo --version
   assert_success
 }
+
+# ---------------------------------------------------------------------------
+# The tools work, also when another shell's values are already set
+# ---------------------------------------------------------------------------
+
+@test "rust: cargo llvm-cov reports coverage" {
+  cd "$TEST_DIR"
+  run env LLVM_COV=/outer LLVM_PROFDATA=/outer nix develop "$FLAKE_ROOT#rust-test" --command \
+    bash -c 'cargo init --lib --vcs none --name demo && cargo llvm-cov'
+  assert_success
+  assert_line --regexp '^TOTAL .*100\.00%'
+}
+
+@test "rust: RUST_SRC_PATH holds the std sources" {
+  run env RUST_SRC_PATH=/outer nix develop "$FLAKE_ROOT#rust-test" --command bash -c 'ls "$RUST_SRC_PATH/std"'
+  assert_success
+}
