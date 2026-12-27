@@ -12,21 +12,6 @@ nix flake init -t github:screwyprof/nix-devx#<template-name>
 
 ## Available Templates
 
-### minimal
-
-A bare-bones flake-parts setup with nixpkgs and a basic devShell.
-
-```bash
-nix flake init -t github:screwyprof/nix-devx#minimal
-```
-
-**Includes:**
-- flake-parts framework
-- nixpkgs (unstable)
-- Basic devShell
-
----
-
 ### go
 
 Go development environment with linting and pre-commit hooks.

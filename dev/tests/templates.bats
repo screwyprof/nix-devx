@@ -27,17 +27,6 @@ teardown() {
   fi
 }
 
-@test "minimal initializes successfully" {
-  cd "$TEST_DIR"
-
-  run nix flake init -t "$FLAKE_ROOT#minimal"
-  run nix flake lock
-  run nix develop --command true
-
-  assert_success
-  assert_output --partial 'Minimal development environment'
-}
-
 @test "go initializes successfully" {
   cd "$TEST_DIR"
 
