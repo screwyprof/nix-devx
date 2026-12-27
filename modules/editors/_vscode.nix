@@ -1,3 +1,5 @@
+# Applied with nix-devx's OWN `nixpkgs-vscode` (see flake-modules.nix).
+{ nixpkgs-vscode }:
 { lib, flake-parts-lib, ... }:
 let
   inherit (lib)
@@ -35,7 +37,7 @@ in
       # question being asked: is this language enabled, if it is even present?
       enabled = name: config.languages.${name}.enable or false;
       cfg = config.editors.vscode;
-      all = import ./_vscode-sets.nix pkgs;
+      all = import ./_vscode-sets.nix (import ./_vscode-catalog.nix { inherit nixpkgs-vscode; } pkgs);
       sets = {
         inherit (all)
           rust
@@ -146,9 +148,9 @@ in
       # mkhl.direnv loads the devShell into the extension host; without it the language
       # extensions below have no binaries.
       config.editors.vscode.extensions =
-        optionals cfg.direnv.enable [ pkgs.vscode-extensions.mkhl.direnv ]
-        ++ optionals cfg.errorlens.enable [ pkgs.vscode-extensions.usernamehw.errorlens ]
-        ++ optionals (config.ai.claude.enable or false) [ pkgs.vscode-extensions.anthropic.claude-code ]
+        optionals cfg.direnv.enable all.direnv
+        ++ optionals cfg.errorlens.enable all.errorlens
+        ++ optionals (config.ai.claude.enable or false) all.claude
         ++ concatMap (name: optionals (enabled name) sets.${name}) (builtins.attrNames sets);
 
       # Extensions see a changed devShell only after a restart. In a remote window direnv reloads the whole window.

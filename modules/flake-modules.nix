@@ -18,7 +18,9 @@
     # Editor ADAPTERS: one per editor, mapping this repo's language facts onto that editor's packaging.
     # Kept out of the language modules so adding Helix/Emacs/Zed is one new file, not an option in every
     # language module (N + M, not N x M).
-    editors-vscode = import ./editors/vscode.nix;
+    editors-vscode = flake-parts-lib.importApply ./editors/_vscode.nix {
+      inherit (inputs) nixpkgs-vscode;
+    };
   };
 
   # The claude wrapper the `ai-claude` shells run, for a consumer with no shell — a home-manager config.
@@ -32,7 +34,13 @@
   # `go` and `goJetbrains` conflict, so take one.
   #
   #   inputs.nix-devx.lib.vscodeExtensionsFor pkgs  ->  { go = [...]; goJetbrains = [...]; … }
-  flake.lib.vscodeExtensionsFor = pkgs: import ./editors/_vscode-sets.nix pkgs;
+  flake.lib.vscodeExtensionsFor =
+    pkgs: import ./editors/_vscode-sets.nix (self.lib.vscodeCatalog pkgs);
+
+  # Every vetted extension by its lower-case id, for one that belongs to no list above.
+  #
+  #   (inputs.nix-devx.lib.vscodeCatalog pkgs)."dracula-theme.theme-dracula"
+  flake.lib.vscodeCatalog = import ./editors/_vscode-catalog.nix { inherit (inputs) nixpkgs-vscode; };
 
   # The same extensions, PACKAGED as a directory a consumer can place verbatim — the extension dirs plus
   # the `extensions.json` the server needs.

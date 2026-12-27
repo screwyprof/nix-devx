@@ -152,7 +152,9 @@ editors.vscode.go = "jetbrains";
 **Outside a shell:** `nix-devx.lib.vscodeExtensionsFor pkgs` returns the lists `go`, `goJetbrains`, `rust`, `nix`,
 `haskell`, `scala`, `ocaml`, `typescript` and `astro`. Take `go` or `goJetbrains`, not both.
 There is no matching list of settings: set `haskell.serverExecutablePath`, `ocaml.sandbox` and
-`rust-analyzer.server.path` yourself, as `modules/editors/vscode.nix` does.
+`rust-analyzer.server.path` yourself, as `modules/editors/_vscode.nix` does.
+
+Every extension comes from the [vetted catalog](vscode-catalog.md), whatever nixpkgs you use.
 
 ---
 

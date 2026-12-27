@@ -1,0 +1,215 @@
+{
+  "anthropic.claude-code": {
+    "version": "2.1.358",
+    "released": "2026-12-24",
+    "publisherDomain": "https://anthropic.com",
+    "downloadsCode": "no",
+    "note": "Bundles its own `claude`, which talks to Anthropic.",
+    "early": "Several releases a week from a verified publisher; kept in step with the CLI."
+  },
+  "astro-build.astro-vscode": {
+    "version": "2.17.4",
+    "released": "2026-11-10",
+    "publisherDomain": "https://astro.build",
+    "downloadsCode": "no"
+  },
+  "contextmapper.context-mapper-vscode-extension": {
+    "version": "6.12.0",
+    "released": "2024-08-30",
+    "publisherDomain": null,
+    "downloadsCode": "no",
+    "note": "Ships a Java language server."
+  },
+  "dbaeumer.vscode-eslint": {
+    "version": "3.0.34",
+    "released": "2026-07-16",
+    "publisherDomain": "https://microsoft.com",
+    "downloadsCode": "no",
+    "note": "Runs the project's ESLint, with its config and plugins."
+  },
+  "dracula-theme.theme-dracula": {
+    "version": "2.25.1",
+    "released": "2024-07-17",
+    "publisherDomain": "https://draculatheme.com",
+    "downloadsCode": "no",
+    "note": "No code: a theme."
+  },
+  "esbenp.prettier-vscode": {
+    "version": "12.4.0",
+    "released": "2026-03-16",
+    "publisherDomain": "https://prettier.io",
+    "downloadsCode": "no",
+    "note": "Runs the project's Prettier, with its config and plugins."
+  },
+  "fill-labs.dependi": {
+    "version": "1.20.0",
+    "released": "2026-09-15",
+    "publisherDomain": "https://dependi.io",
+    "downloadsCode": "no",
+    "note": "Sends dependency names to package registries and osv.dev."
+  },
+  "golang.go": {
+    "version": "0.58.0",
+    "released": "2026-10-20",
+    "publisherDomain": "https://go.dev",
+    "downloadsCode": "asks",
+    "note": "Offers `go install` for tools it cannot find. Asks proxy.golang.org for new versions."
+  },
+  "haskell.haskell": {
+    "version": "2.8.3",
+    "released": "2026-10-22",
+    "publisherDomain": null,
+    "downloadsCode": "asks",
+    "note": "Can install a toolchain through GHCup, unless `haskell.serverExecutablePath` is set.",
+    "hash": "sha256-p+7Yy00uwwl2cchArX3QoUwicRZF6IzvawTYgQsp9CI="
+  },
+  "haskell.language-haskell": {
+    "version": "3.8.0",
+    "released": "2026-06-15",
+    "publisherDomain": null,
+    "downloadsCode": "no",
+    "hash": "sha256-wDGvGKI+YDwkbYKV0ijnB3+NwWPZAuwLN4MpFV37KFs="
+  },
+  "jebbs.plantuml": {
+    "version": "2.18.1",
+    "released": "2024-04-11",
+    "publisherDomain": null,
+    "downloadsCode": "no",
+    "note": "Ships plantuml.jar. Sends diagrams to a server only if one is configured."
+  },
+  "jetbrains.goland-server": {
+    "version": "0.0.240",
+    "released": "2026-12-16",
+    "publisherDomain": "https://www.jetbrains.com",
+    "downloadsCode": "yes",
+    "note": "Ships its server but also has code to download one; when it does was not established. Contacts download.jetbrains.com.",
+    "early": "In use before the catalog.",
+    "platforms": {
+      "aarch64-linux": {
+        "arch": "linux-arm64",
+        "hash": "sha256-P0HdY5uFY21PfDYe1KnhA+8dhrnJlEb8ENSbj+VTkvE="
+      },
+      "x86_64-linux": {
+        "arch": "linux-x64",
+        "hash": "sha256-c1SAr6VhL3rCjB8ckN4PZQx/lHg92MDPq1mhbx9LJRk="
+      },
+      "aarch64-darwin": {
+        "arch": "darwin-arm64",
+        "hash": "sha256-PtmwnFduJb1zE4tmvlUXbik0bJ/1zfLqaqB7lpBc+6s="
+      }
+    }
+  },
+  "jnoortheen.nix-ide": {
+    "version": "0.5.13",
+    "released": "2026-07-24",
+    "publisherDomain": null,
+    "downloadsCode": "no",
+    "note": "Runs `nixd` from the shell."
+  },
+  "mkhl.direnv": {
+    "version": "0.17.0",
+    "released": "2024-03-12",
+    "publisherDomain": null,
+    "downloadsCode": "no",
+    "note": "Runs the project's .envrc once you allow it."
+  },
+  "ms-vscode-remote.remote-containers": {
+    "version": "0.469.0",
+    "released": "2026-09-08",
+    "publisherDomain": "https://microsoft.com",
+    "downloadsCode": "yes",
+    "note": "Installs the VS Code server in containers. Sends telemetry to Microsoft."
+  },
+  "ms-vscode-remote.remote-ssh": {
+    "version": "0.128.0",
+    "released": "2026-08-26",
+    "publisherDomain": "https://microsoft.com",
+    "downloadsCode": "yes",
+    "note": "Installs the VS Code server on a remote that lacks it. Sends telemetry to Microsoft."
+  },
+  "ocamllabs.ocaml-platform": {
+    "version": "2.4.0",
+    "released": "2026-09-19",
+    "publisherDomain": null,
+    "downloadsCode": "asks",
+    "note": "Offers to install opam or dune with a script from the web."
+  },
+  "pkief.material-icon-theme": {
+    "version": "5.41.0",
+    "released": "2026-12-04",
+    "publisherDomain": null,
+    "downloadsCode": "no"
+  },
+  "pkief.material-product-icons": {
+    "version": "1.7.1",
+    "released": "2024-07-13",
+    "publisherDomain": null,
+    "downloadsCode": "no",
+    "note": "No code: a theme."
+  },
+  "premparihar.gotestexplorer": {
+    "version": "0.1.13",
+    "released": "2020-09-26",
+    "publisherDomain": null,
+    "downloadsCode": "no",
+    "note": "Runs `go test`. Do not update blindly: after six years without a release, three came on 2026-10-22.",
+    "hash": "sha256-CIqZ1yE9bAHuKvVcdD+Ph8kPgo/a9N+zqELYWxVV8F8="
+  },
+  "ritwickdey.liveserver": {
+    "version": "5.7.10",
+    "released": "2026-02-27",
+    "publisherDomain": null,
+    "downloadsCode": "no",
+    "note": "Serves the workspace over HTTP when started."
+  },
+  "rust-lang.rust-analyzer": {
+    "version": "0.3.2803",
+    "released": "2026-02-23",
+    "publisherDomain": "https://www.rust-lang.org",
+    "downloadsCode": "no",
+    "note": "Runs `rust-analyzer`, which runs the project's build scripts."
+  },
+  "ryanluker.vscode-coverage-gutters": {
+    "version": "2.14.0",
+    "released": "2025-08-27",
+    "publisherDomain": null,
+    "downloadsCode": "no",
+    "hash": "sha256-waF3FmncUsXqWFWGRy9X7RQ29BDRYlaqyFhEXg4HXNo="
+  },
+  "scala-lang.scala": {
+    "version": "0.5.10",
+    "released": "2026-06-11",
+    "publisherDomain": null,
+    "downloadsCode": "no",
+    "note": "No code: a grammar."
+  },
+  "scalameta.metals": {
+    "version": "1.74.0",
+    "released": "2026-12-14",
+    "publisherDomain": null,
+    "downloadsCode": "yes",
+    "note": "Downloads its language server from Maven on first use.",
+    "early": "In use before the catalog.",
+    "hash": "sha256-pYMua8i5D+A7c69Ocfsd6UD/NLTMmQQU1DZDqkTtr4A="
+  },
+  "tamasfe.even-better-toml": {
+    "version": "0.21.2",
+    "released": "2024-12-20",
+    "publisherDomain": null,
+    "downloadsCode": "no",
+    "note": "Fetches schemas from schemastore.org."
+  },
+  "usernamehw.errorlens": {
+    "version": "3.30.0",
+    "released": "2026-10-22",
+    "publisherDomain": null,
+    "downloadsCode": "no"
+  },
+  "vadimcn.vscode-lldb": {
+    "version": "1.12.2",
+    "released": "2026-04-21",
+    "publisherDomain": null,
+    "downloadsCode": "no",
+    "note": "Ships a debugger."
+  }
+}
