@@ -173,11 +173,11 @@
         "nixpkgs-master": "nixpkgs-master"
       },
       "locked": {
-        "lastModified": 1798353685,
-        "narHash": "sha256-tYvR1P8xUzY9/z5LlYodF8bJmKdXVOSSwXxIvglCqWs=",
+        "lastModified": 1798357269,
+        "narHash": "sha256-AS+g99f0eQ+uv5/ydWsrGQDGH+pU6aZtI/3Oq9dFyK4=",
         "owner": "screwyprof",
         "repo": "nix-devx",
-        "rev": "c396397617a405fa70af2dd0d9a08c119ff9fb96",
+        "rev": "586565f517426589f78251f51055d4606620f78c",
         "type": "github"
       },
       "original": {
