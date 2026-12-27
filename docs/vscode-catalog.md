@@ -48,8 +48,8 @@ A few would do harm even so. The catalog changes their manifests, in `modules/ed
 
 `editors.vscode.settings` turns off downloads where the shell has the tool.
 
-Telemetry is a user setting, which `nix-devx` cannot set for you: put `"telemetry.telemetryLevel": "off"` in yours, and
-`"intellij.go.dataSharing": "none"` for GoLand.
+Telemetry is a user setting, which `nix-devx` cannot set for you: put `"telemetry.telemetryLevel": "off"` in yours.
+GoLand has its own, `intellij.go.dataSharing`.
 
 ## Using it
 
