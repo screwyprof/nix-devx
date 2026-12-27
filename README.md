@@ -82,7 +82,7 @@ This project uses the [partitions pattern](https://flake.parts/partitions) from 
 `nix-config` (a machine's configuration) may import `nix-devx`, never the other way round. Only the
 session flakes under `devbox/` may import both, because nothing imports them. The `no-nix-config` git
 hook enforces this on commit and in `nix flake check`, in every `*.nix` and `flake.lock` git does not
-ignore. Templates have no lock, so only their direct inputs are checked.
+ignore. The public `templates/` have no lock, so only their direct inputs are checked.
 
 ## Philosophy
 
