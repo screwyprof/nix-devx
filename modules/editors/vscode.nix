@@ -2,7 +2,9 @@
 let
   inherit (lib)
     concatMap
+    mergeAttrsList
     mkOption
+    optionalAttrs
     optionals
     types
     ;
@@ -48,6 +50,19 @@ in
             jetbrains = all.goJetbrains;
           }
           .${cfg.go};
+      };
+      # Only what makes an extension use this shell's tools. Preferences are the consumer's.
+      settings = {
+        nix = {
+          "[nix]"."editor.defaultFormatter" = "jnoortheen.nix-ide";
+          "nix.enableLanguageServer" = true;
+          "nix.serverSettings".nixd.formatting.command = [ "nixfmt" ];
+        };
+        # Otherwise the first start asks how to get a server, and "Automatically" means GHCup, not this shell.
+        haskell."haskell.serverExecutablePath" = "haskell-language-server-wrapper";
+        ocaml."ocaml.sandbox".kind = "global";
+        # nixpkgs points the extension at its own analyzer, which a custom `languages.rust.toolchain` may not match.
+        rust."rust-analyzer.server.path" = "rust-analyzer";
       };
     in
     {
@@ -102,6 +117,15 @@ in
           '';
         };
 
+        settings = mkOption {
+          type = types.attrsOf types.anything;
+          readOnly = true;
+          description = ''
+            VS Code settings the extensions above need to use this shell's tools. Inert like `extensions`.
+            Override with `config.editors.vscode.settings // { … }`, which replaces a nested value whole.
+          '';
+        };
+
         extensionsDir = mkOption {
           type = types.package;
           readOnly = true;
@@ -126,6 +150,13 @@ in
         ++ optionals cfg.errorlens.enable [ pkgs.vscode-extensions.usernamehw.errorlens ]
         ++ optionals (config.ai.claude.enable or false) [ pkgs.vscode-extensions.anthropic.claude-code ]
         ++ concatMap (name: optionals (enabled name) sets.${name}) (builtins.attrNames sets);
+
+      # Extensions see a changed devShell only after a restart. In a remote window direnv reloads the whole window.
+      config.editors.vscode.settings =
+        optionalAttrs cfg.direnv.enable { "direnv.restart.automatic" = true; }
+        // mergeAttrsList (
+          map (name: optionalAttrs (enabled name) settings.${name}) (builtins.attrNames settings)
+        );
 
       # The packaged form, composed from the list above so the two cannot drift. Inlined rather than
       # calling `flake.lib.vscodeServerExtensions`: inside `mkPerSystemOption`, `config` is the PER-SYSTEM

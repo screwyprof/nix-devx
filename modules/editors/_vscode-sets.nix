@@ -78,7 +78,7 @@ in
   goJetbrains = [ goland ] ++ goTesting; # UNFREE
 
   rust = [
-    e.rust-lang.rust-analyzer # a THIN CLIENT: the analyzer binary comes from the devShell
+    e.rust-lang.rust-analyzer # nixpkgs points it at its own analyzer; `editors.vscode.settings` at the devShell's
     e.tamasfe.even-better-toml
     e.vadimcn.vscode-lldb
     e.fill-labs.dependi # UNFREE
@@ -88,8 +88,6 @@ in
     e.jnoortheen.nix-ide
   ];
 
-  # Set `haskell.serverExecutablePath = "haskell-language-server-wrapper"`: otherwise the first start asks how to
-  # get a server, and "Automatically" downloads a toolchain.
   haskell = [
     (m {
       publisher = "haskell";
@@ -116,7 +114,6 @@ in
     e.scala-lang.scala # the grammar, from Metals' extension pack
   ];
 
-  # Set `ocaml.sandbox = { kind = "global"; }`, so the extension takes its tools from the shell.
   ocaml = [
     e.ocamllabs.ocaml-platform
   ];
