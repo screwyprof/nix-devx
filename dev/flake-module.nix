@@ -15,7 +15,7 @@
     ../modules/languages/haskell.nix
     ../modules/languages/scala.nix
     ../modules/languages/ocaml.nix
-    (flake-parts-lib.importApply ../modules/ai/_claude.nix { inherit (inputs) nixpkgs-master; })
+    (flake-parts-lib.importApply ../modules/ai/_claude.nix { inherit (inputs) nixpkgs-claude; })
 
     # Dev-only external modules
     inputs.git-hooks.flakeModule
@@ -107,6 +107,7 @@
               p.bats-assert
             ]))
             pkgs.delta
+            pkgs.gnupg
             pkgs.shellcheck
             # vscode.bats compares extensions.json against the directory listing. Undeclared until now,
             # so those tests failed on a missing interpreter rather than on what they assert.
@@ -139,6 +140,7 @@
               p.bats-assert
             ]))
             pkgs.delta
+            pkgs.gnupg
             pkgs.shellcheck
             # vscode.bats compares extensions.json against the directory listing. Undeclared until now,
             # so those tests failed on a missing interpreter rather than on what they assert.

@@ -1,0 +1,70 @@
+#!/usr/bin/env bats
+
+# Which claude a consumer gets changes only when someone moves the pin, and dev/claude-release.sh accepts a pin only
+# when Anthropic signed its checksums. The fixtures are Anthropic's own published files.
+
+setup() {
+  bats_load_library bats-support
+  bats_load_library bats-assert
+
+  ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
+  cp -r "$BATS_TEST_DIRNAME/fixtures/claude-release" "$BATS_TEST_TMPDIR/published"
+  PUBLISHED="$BATS_TEST_TMPDIR/published"
+  PINNED="$BATS_TEST_TMPDIR/pinned.json"
+  cp "$PUBLISHED/claude-code-releases/2.1.355/manifest.zst.json" "$PINNED"
+}
+
+check() {
+  run "$ROOT/dev/claude-release.sh" "$PINNED" "file://$PUBLISHED"
+}
+
+@test "nixpkgs-claude and nixpkgs-vscode are pinned to a commit, so nix flake update leaves them alone" {
+  for input in nixpkgs-claude nixpkgs-vscode; do
+    run jq -r --arg input "$input" '.nodes[.nodes.root.inputs[$input]].original.rev' "$ROOT/flake.lock"
+    assert_output --regexp '^[0-9a-f]{40}$'
+  done
+}
+
+# Each shell's lock carries its own copy of the pins, and nix does not refresh it when flake.nix changes.
+@test "every shell uses the same pins" {
+  shells=("$ROOT"/shells/*/flake.lock)
+  assert [ -e "${shells[0]}" ]
+
+  for input in nixpkgs-claude nixpkgs-vscode; do
+    pin="$(jq -r --arg input "$input" '.nodes[$input].locked.rev' "$ROOT/flake.lock")"
+    for lock in "${shells[@]}"; do
+      run jq -r --arg input "$input" --arg lock "$lock" '"\($lock) \(.nodes[$input].locked.rev)"' "$lock"
+      assert_output "$lock $pin"
+    done
+  done
+}
+
+@test "check: accepts a manifest Anthropic signed" {
+  check
+  assert_success
+  assert_line --regexp '^claude-code 2\.1\.355: signed by Anthropic, released 2026-12-22, [0-9]+ days ago$'
+}
+
+@test "check: refuses a pinned checksum that Anthropic did not sign" {
+  jq '.platforms["darwin-arm64"].checksum = "0"' "$PUBLISHED/claude-code-releases/2.1.355/manifest.zst.json" > "$PINNED"
+  check
+  assert_failure
+  assert_output "claude-code 2.1.355: PROBLEM not signed by Anthropic"
+}
+
+@test "check: refuses a signature by another key" {
+  export GNUPGHOME="$BATS_TEST_TMPDIR/other"
+  mkdir -m 700 "$GNUPGHOME"
+  gpg --quiet --batch --passphrase '' --quick-gen-key 'Anthropic <security@anthropic.com>'
+  gpg --armor --export > "$PUBLISHED/keys/claude-code.asc"
+  gpg --quiet --batch --yes --detach-sign -o "$PUBLISHED/claude-code-releases/2.1.355/manifest.zst.json.sig" "$PINNED"
+  check
+  assert_failure
+  assert_output "claude-code 2.1.355: PROBLEM not signed by Anthropic"
+}
+
+@test "check: fails when nothing is published for the version" {
+  jq '.version = "9.9.9"' "$PUBLISHED/claude-code-releases/2.1.355/manifest.zst.json" > "$PINNED"
+  check
+  assert_failure 37 # curl: no such file
+}

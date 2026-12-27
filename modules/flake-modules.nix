@@ -14,7 +14,7 @@
     languages-scala = import ./languages/scala.nix;
     languages-ocaml = import ./languages/ocaml.nix;
     ai-bmad-method = import ./ai/bmad-method.nix;
-    ai-claude = flake-parts-lib.importApply ./ai/_claude.nix { inherit (inputs) nixpkgs-master; };
+    ai-claude = flake-parts-lib.importApply ./ai/_claude.nix { inherit (inputs) nixpkgs-claude; };
     # Editor ADAPTERS: one per editor, mapping this repo's language facts onto that editor's packaging.
     # Kept out of the language modules so adding Helix/Emacs/Zed is one new file, not an option in every
     # language module (N + M, not N x M).
@@ -27,7 +27,7 @@
   # The claude wrapper the `ai-claude` shells run, for a consumer with no shell — a home-manager config.
   #
   #   inputs.nix-devx.lib.mkClaude { inherit pkgs; tokenFile = "…"; }  ->  a package providing `claude`
-  flake.lib.mkClaude = import ./ai/_mk-claude.nix { inherit (inputs) nixpkgs-master; };
+  flake.lib.mkClaude = import ./ai/_mk-claude.nix { inherit (inputs) nixpkgs-claude; };
 
   # The same language -> extension table the vscode adapter uses, exposed for consumers that have no
   # shell eval to hang it off — a home-manager config choosing extensions for a laptop, or a devbox
