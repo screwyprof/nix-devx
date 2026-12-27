@@ -1,7 +1,8 @@
 {
-  # Session flake for unison, a playground for several languages. How to use and install it: devbox/README.md in nix-devx.
+  # Session flake for unison, a playground for several languages. How to use and install it: devbox/README.md in
+  # nix-devx.
   #
-  # This devShell is only the ambient base a session logs into. The repo's own `nix develop` layers on top and comes first on PATH. `up` refuses a flake whose shell does not build,
+  # The repo has no flake of its own, so this shell brings its tools. `up` refuses a flake whose shell does not build,
   # so build it after every lock update.
   description = "devbox cage session — unison";
 

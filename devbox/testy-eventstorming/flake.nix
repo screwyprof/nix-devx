@@ -1,8 +1,8 @@
 {
   # Session flake for testy-eventstorming. How to use and install it: devbox/README.md in nix-devx.
   #
-  # This devShell is only the ambient base a session logs into. The repo's own `nix develop` layers on top and comes first on PATH. `up` refuses a flake whose shell does not build,
-  # so build it after every lock update.
+  # This devShell is only the ambient base a session logs into. The repo's own `nix develop` layers on top and comes
+  # first on PATH. `up` refuses a flake whose shell does not build, so build it after every lock update.
   description = "devbox cage session — testy-eventstorming";
 
   inputs = {

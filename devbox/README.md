@@ -57,9 +57,9 @@ into a read-only bind, so updating it is a node-side act.
 
 | flake | what uses it, or what it is |
 |---|---|
-| [`templates/go`](templates/go/) | `cqrs`, `delegator`, `funky-pumkin`, `interactor`, `payment`, `prettycov`, `prettycov-review` |
-| [`templates/nix`](templates/nix/) | `nix-config`, `nix-devx` |
-| [`templates/rust`](templates/rust/) | `agent-canvas`, `angry-reviewer` (both are clones of `devbox`) |
+| [`templates/go`](templates/go/) | cqrs, delegator, funky-pumkin, interactor, payment, prettycov, prettycov-review |
+| [`templates/nix`](templates/nix/) | nix-config, nix-devx |
+| [`templates/rust`](templates/rust/) | agent-canvas, angry-reviewer (both are clones of `devbox`) |
 | [`archon`](archon/) | Bun, and two MCP servers |
 | [`ci-runner`](ci-runner/) | the self-hosted GitHub Actions runner for `screwyprof/devbox` |
 | [`devbox`](devbox/) | devbox itself, the one native project; its own flake brings the toolchain |
