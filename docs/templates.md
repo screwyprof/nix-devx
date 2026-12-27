@@ -89,6 +89,11 @@ nix flake init -t github:screwyprof/nix-devx#claude
 - Per-project config directory isolation
 - MCP servers included in devShell
 
+## Planned
+
+- **Go project for a devbox cage:** a small starting point with a flake, linter config and a Makefile. The removed
+  `goenv` template's `.golangci.yml` and Makefile are in git history.
+
 ## After Initialization
 
 1. Set required environment variables (e.g., `ANTHROPIC_AUTH_TOKEN` for Claude)

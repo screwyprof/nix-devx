@@ -29,6 +29,7 @@ nix-devx provides flake-parts modules for development environments.
 | `enable` | bool | false | Enable Go tooling |
 | `package` | package | `pkgs.go` | Go toolchain; every tool below is built with it (e.g. `pkgs.go_1_26`) |
 | `hooks` | bool | false | Enable pre-commit hooks |
+| `formatters` | bool | false | Enable treefmt formatters (needs `treefmt-nix`'s flake module) |
 | `gobin` | nullOr str | null | GOBIN directory (null for per-project) |
 | `gopath` | str | `$XDG_DATA_HOME/go` | GOPATH for module cache |
 
@@ -46,6 +47,7 @@ nix-devx provides flake-parts modules for development environments.
 |--------|------|---------|-------------|
 | `enable` | bool | false | Enable Rust tooling |
 | `hooks` | bool | false | Enable pre-commit hooks |
+| `formatters` | bool | false | Enable treefmt formatters (needs `treefmt-nix`'s flake module) |
 | `cargoHome` | nullOr str | null | CARGO_HOME (null for per-project) |
 | `toolchain` | nullOr package | null | Custom toolchain |
 
@@ -63,6 +65,7 @@ nix-devx provides flake-parts modules for development environments.
 |--------|------|---------|-------------|
 | `enable` | bool | false | Enable Nix tooling |
 | `hooks` | bool | false | Enable pre-commit hooks |
+| `formatters` | bool | false | Enable treefmt formatters (needs `treefmt-nix`'s flake module) |
 
 **Provides:** `languages.nix.devShell`, `formatter`
 
