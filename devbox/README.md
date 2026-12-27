@@ -56,6 +56,9 @@ The `session/` tree is `root:root` on the node and reaches the cage **read-only*
 change it. That is also why this is a copy rather than a checkout: nothing in the cage can `git pull`
 into a read-only bind, so updating it is a node-side act.
 
+All session flakes share one lock, so that every project gets the same tool versions, and a test enforces it. To
+update, run `nix flake update` in one of them and copy its `flake.lock` to the others.
+
 | flake | what uses it, or what it is |
 |---|---|
 | [`templates/go`](templates/go/) | cqrs, delegator, funky-pumkin, interactor, payment, prettycov, prettycov-review |
