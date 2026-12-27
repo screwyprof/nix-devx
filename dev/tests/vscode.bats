@@ -81,47 +81,64 @@ build_dir() {
   assert_success
 }
 
-# The HOME FRAGMENT: the same packaged dir, wrapped as a home-manager module a consumer can be extended
-# with. Asserted against the packaging above rather than restated, because the two drifting apart is the
-# failure this pairing exists to prevent.
-eval_fragment_source() {
-  nix eval --raw --impure --expr "
+# The home-manager module, with the home config in $1; prints the JSON of `home.file`. home-manager itself is not an
+# input here, so its one option used is declared by hand.
+home_files() {
+  nix eval --json --impure --expr "
     let
       f = builtins.getFlake \"git+file://$FLAKE_ROOT\";
       pkgs = import f.inputs.nixpkgs { system = builtins.currentSystem; config.allowUnfree = true; };
-      m = f.lib.vscodeServerHomeModule { inherit pkgs;
-            exts = with (f.lib.vscodeExtensionsFor pkgs); nix ++ rust ++ haskell ++ scala ++ ocaml ++ typescript ++ astro; };
-    in m.home.file.\".vscode-server/extensions\".source
-  " 2>&1
+      inherit (pkgs) lib;
+      sets = f.lib.vscodeExtensionsFor pkgs;
+      file = lib.types.submodule { options = {
+        source = lib.mkOption { type = lib.types.str; default = \"\"; };
+        text = lib.mkOption { type = lib.types.str; default = \"\"; };
+      }; };
+    in (lib.evalModules { modules = [
+      f.homeModules.editors-vscode
+      { options.home.file = lib.mkOption { type = lib.types.attrsOf file; default = { }; };
+        config._module.args = { inherit pkgs; }; }
+      $1
+    ]; }).config.home.file
+  "
 }
 
-@test "the home fragment places the packaged dir, and places the same one" {
+@test "the home module joins every contributor's extensions into one packaged directory" {
+  # Later modules come first in a merged list, and the path depends on the order.
+  run --separate-stderr home_files '{ editors.vscode.extensions = with sets; scala ++ ocaml ++ typescript ++ astro; }
+    { editors.vscode = { enable = true; extensions = with sets; nix ++ rust ++ haskell; }; }'
+  assert_success
+  run jq -r '.[".vscode-server/extensions"].source' <<< "$output"
+  local placed="$output"
+
   run build_dir
   assert_success
-  local packaged="${lines[-1]}"
-
-  run eval_fragment_source
-  assert_success
-
-  # Equality, not "contains": a fragment pointing at a DIFFERENT env would still hold a plausible path.
-  assert_equal "${lines[-1]}" "$packaged/share/vscode/extensions"
-}
-
-@test "what the fragment points at is a real directory carrying the manifest" {
-  # BUILD, not just eval. `nix eval` resolves an output path without realising it, so the on-disk
-  # assertions below would otherwise pass only because an earlier test in this file happened to build the
-  # same derivation — green in file order, red under `--filter` or on a cold store.
-  run build_dir
-  assert_success
-
-  run eval_fragment_source
-  assert_success
-  local placed="${lines[-1]}"
-
-  # The subdir is the load-bearing half — `${env}` alone is one level too high and the server would find
-  # no extensions at all. Asserting the string in the test above cannot catch that; existence can.
-  assert [ -d "$placed" ]
+  # BUILT above, so the directory exists: one level too high and the server would find no extensions.
+  assert_equal "$placed" "${lines[-1]}/share/vscode/extensions"
   assert [ -e "$placed/extensions.json" ]
+}
+
+@test "the home module merges settings per key, and a project beats a default" {
+  run --separate-stderr home_files '{ editors.vscode = { enable = true;
+      settings = { "editor.fontSize" = lib.mkDefault 20; "a.b" = lib.mkDefault 1; }; }; }
+    { editors.vscode.settings = f.lib.vscodeSettings.ocaml // { "a.b" = 2; }; }'
+  assert_success
+  run jq -S '{ files: keys, settings: (.[".vscode-server/data/Machine/settings.json"].text | fromjson) }' <<< "$output"
+  assert_output "$(jq -S . <<< '{ "files": [".vscode-server/data/Machine/settings.json"],
+    "settings": { "editor.fontSize": 20, "a.b": 2, "ocaml.sandbox": { "kind": "global" },
+      "ocaml.dune.autoDetect": false } }')"
+}
+
+@test "a home can import the home module twice" {
+  run --separate-stderr home_files 'f.homeModules.editors-vscode'
+  assert_success
+  assert_output "{}"
+}
+
+@test "the home module places nothing until it is enabled" {
+  run --separate-stderr home_files '{ editors.vscode = { extensions = sets.nix; settings."a.b" = 1; }; }'
+  assert_success
+  assert_output "{}"
 }
 
 # What a shell with the perSystem config in $1 declares, through the real module: `ids`, one per line, or `settings`.

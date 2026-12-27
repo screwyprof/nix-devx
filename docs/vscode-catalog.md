@@ -11,7 +11,7 @@ it lists. Being on the list means a person reviewed the pull request that put it
 
 What it does not stop:
 
-- `lib.vscodeServerExtensions` and `lib.vscodeServerHomeModule` package whatever list you pass them. Take the
+- `lib.vscodeServerExtensions` and `homeModules.editors-vscode` package whatever list you pass them. Take the
   extensions from the catalog.
 - An extension taken from your own `pkgs.vscode-extensions` is neither checked nor changed as described below.
 - Pointing `nix-devx`'s `nixpkgs-vscode` input elsewhere, with `follows` or an override. The version is still checked,

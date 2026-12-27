@@ -72,6 +72,8 @@
                 editors.vscode.settings = config.editors.vscode.settings // {
                   "editor.formatOnSave" = true; # the pre-commit hook rejects unformatted code
                   "files.watcherExclude"."**/target/**" = true; # several GB
+                  # Not set: `rust-analyzer.cargo.targetDir`. It stops rust-analyzer and cargo blocking each other, at the
+                  # cost of a second target directory under a quota already hit.
                 };
               }
             ];

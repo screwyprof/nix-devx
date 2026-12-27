@@ -152,8 +152,24 @@ editors.vscode.go = "jetbrains";
 
 **Outside a shell:** `nix-devx.lib.vscodeExtensionsFor pkgs` returns the lists `go`, `goJetbrains`, `rust`, `nix`,
 `haskell`, `scala`, `ocaml`, `typescript` and `astro`, and what the shell adds by itself: `direnv`, `errorlens` and
-`claude`. Take `go` or `goJetbrains`, not both. There is no matching list of settings: copy what you need from
-`settings` in `modules/editors/_vscode.nix`.
+`claude`. Take `go` or `goJetbrains`, not both. The settings that go with them are in
+`nix-devx.lib.vscodeSettings`: `nix`, `go`, `rust`, `haskell`, `ocaml`, `scala` and `direnv`.
+
+**In a home:** `nix-devx.homeModules.editors-vscode` is a home-manager module for a home that VS Code opens through
+Remote-SSH. It places the extensions and the settings there:
+
+```nix
+imports = [ inputs.nix-devx.homeModules.editors-vscode ];
+editors.vscode = {
+  enable = true;
+  extensions = with inputs.nix-devx.lib.vscodeExtensionsFor pkgs; direnv ++ nix;
+  settings = with inputs.nix-devx.lib.vscodeSettings; direnv // nix;
+};
+```
+
+Several modules can set these options and they merge. Before turning it on in a home VS Code has already connected to,
+remove that home's `.vscode-server/extensions` directory and `.vscode-server/data/Machine/settings.json`: home-manager
+refuses to replace them.
 
 Every extension in these lists comes from the [vetted catalog](vscode-catalog.md), whatever nixpkgs you use.
 
