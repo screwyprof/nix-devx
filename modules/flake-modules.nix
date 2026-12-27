@@ -84,11 +84,6 @@
     };
 
   flake.templates = {
-    minimal = {
-      path = ./../templates/minimal;
-      description = "Minimal flake-parts setup with basic devShell";
-    };
-
     go = {
       path = ./../templates/go;
       description = "Go development environment with linting and hooks";
@@ -113,7 +108,5 @@
       path = ./../shells/claude-unrestricted;
       description = "Claude Code environment with MCP servers (unrestricted)";
     };
-
-    default = self.templates.minimal;
   };
 }
