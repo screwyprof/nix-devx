@@ -68,8 +68,8 @@
                 config.languages.rust.devShell
                 config.ai.claude.devShell
               ];
-              # Context Mapper's map generator needs Graphviz on PATH. The rest is for the terminal: the extensions bring
-              # their own Java.
+              # Context Mapper's map generator needs Graphviz on PATH. The rest is for the terminal: the
+              # extensions bring their own Java.
               packages = [
                 pkgs.jdk
                 pkgs.plantuml
