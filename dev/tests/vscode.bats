@@ -108,7 +108,11 @@ home_files() {
   run --separate-stderr home_files '{ editors.vscode.extensions = with sets; scala ++ ocaml ++ typescript ++ astro; }
     { editors.vscode = { enable = true; extensions = with sets; nix ++ rust ++ haskell; }; }'
   assert_success
-  run jq -r '.[".vscode-server/extensions"].source' <<< "$output"
+  local files="$output"
+  # No settings were given, so no settings file.
+  run jq -c keys <<< "$files"
+  assert_output '[".vscode-server/extensions"]'
+  run jq -r '.[".vscode-server/extensions"].source' <<< "$files"
   local placed="$output"
 
   run build_dir
