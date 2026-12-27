@@ -8,6 +8,10 @@
         path = ./templates/go;
         description = "Session flake for a Go project in a devbox cage";
       };
+      nix = {
+        path = ./templates/nix;
+        description = "Session flake for a Nix project in a devbox cage";
+      };
       rust = {
         path = ./templates/rust;
         description = "Session flake for a Rust project in a devbox cage";

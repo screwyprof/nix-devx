@@ -34,6 +34,16 @@ drv_path() {
   done
 }
 
+@test "all session flakes share one lock" {
+  locks=("$DEVBOX"/*/flake.lock "$DEVBOX"/templates/*/flake.lock)
+  assert [ -e "${locks[1]}" ]
+
+  for lock in "${locks[@]}"; do
+    run cmp "${locks[0]}" "$lock"
+    assert_success
+  done
+}
+
 # session <template> -> a session flake made from it, in the current directory
 session() {
   cd "$BATS_TEST_TMPDIR"

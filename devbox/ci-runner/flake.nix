@@ -22,7 +22,7 @@
     };
     # The operator's own config, by LOCKED REF — this flake extends it and hands devbox a finished home.
     operator = {
-      url = "github:screwyprof/nix-config/f3c1a2254ca13522f7c00350fd6c5c5097fc35d4";
+      url = "github:screwyprof/nix-config/f2a2124bb3f894a2b6266010f24973f9f5397033";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.import-tree.follows = "nix-devx/import-tree";
@@ -130,9 +130,11 @@
               #
               # A `503 github-launch service unavailable` here is GITHUB's, not this cage's: config.sh
               # retries with backoff and looks like a hang. Check githubstatus.com before debugging.
+              # The token goes in the environment: every user can read a process's arguments.
+              ACTIONS_RUNNER_INPUT_TOKEN="$(cat ${tokenFile})"
+              export ACTIONS_RUNNER_INPUT_TOKEN
               ${runner}/bin/config.sh \
                 --url ${url} \
-                --token "$(cat ${tokenFile})" \
                 --name ci-runner \
                 --labels cage,nixos,aarch64-linux \
                 --no-default-labels \

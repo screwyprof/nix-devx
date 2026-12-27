@@ -24,17 +24,21 @@ configuration attrset. Handing over the attrset fails with
 
 ## Using one
 
-Start from a template, in this repo, so the project's flake is versioned here:
+A project that needs nothing beyond one language installs a template as it is: run the commands below in
+`devbox/templates/<language>`, with the project's name.
+
+Otherwise start from a template, in this repo, so the project's flake is versioned here:
 
 ```
 mkdir devbox/<name> && cd devbox/<name>
-nix flake init -t "path:$(git rev-parse --show-toplevel)/devbox#go"    # or #rust
+nix flake init -t "path:$(git rev-parse --show-toplevel)/devbox#go"    # or #nix, #rust
 git add .    # nix does not see untracked files
 ```
 
-Edit it to fit the project and commit it. Then, still in `devbox/<name>`, copy it into the project's `session/` tree
+Edit it to fit the project and commit it. Then, in the flake's directory, copy it into the project's `session/` tree
 on the node and point the project at it. `--flake` takes an absolute path and is **persisted**, so a later bare `up`
-reuses it — there is no manifest to hand-edit:
+reuses it — there is no manifest to hand-edit. The `operator` revision in the flake is only the default: when the node
+has its own operator ref, `up` builds with that one.
 
 ```
 sudo mkdir -p /work/projects/<name>/session
@@ -52,8 +56,18 @@ The `session/` tree is `root:root` on the node and reaches the cage **read-only*
 change it. That is also why this is a copy rather than a checkout: nothing in the cage can `git pull`
 into a read-only bind, so updating it is a node-side act.
 
-| flake | what it is |
+All session flakes share one lock, so that every project gets the same tool versions, and a test enforces it. To
+update, run `nix flake update` in one of them and copy its `flake.lock` to the others.
+
+| flake | what uses it, or what it is |
 |---|---|
-| [`templates/`](templates/) | starting points: `go`, `rust` |
+| [`templates/go`](templates/go/) | cqrs, delegator, funky-pumkin, interactor, payment, prettycov, prettycov-review |
+| [`templates/nix`](templates/nix/) | nix-devx, and nix-config once it has a session flake |
+| [`templates/rust`](templates/rust/) | agent-canvas, angry-reviewer (both are clones of `devbox`) |
 | [`ci-runner`](ci-runner/) | the self-hosted GitHub Actions runner for `screwyprof/devbox` |
+| [`devbox`](devbox/) | devbox itself, the one native project; its own flake brings the toolchain |
+| [`devbox-agentic`](devbox-agentic/) | OpenHands Agent Canvas behind Caddy, as services |
 | [`happygopher`](happygopher/) | the happygopher.nl website; its own flake brings the Node toolchain |
+| [`testy-eventstorming`](testy-eventstorming/) | Go and Rust, with PlantUML and Context Mapper |
+| [`unison`](unison/) | a playground: Unison, Go, Haskell, OCaml, Scala |
+| [`wp-legacy`](wp-legacy/) | Python, and what its packages need to build and run |
