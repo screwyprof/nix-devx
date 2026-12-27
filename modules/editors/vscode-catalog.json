@@ -51,7 +51,7 @@
     "released": "2026-10-20",
     "publisherDomain": "https://go.dev",
     "downloadsCode": "yes",
-    "note": "Installs `gopls` with `go install`, without asking, if it is not on PATH. Asks for other tools. Contacts the Go proxy and go.dev."
+    "note": "Installs `gopls` with `go install`, without asking, if it is not on PATH; our settings turn that off, unless a trusted project's say otherwise. Asks for other tools. Contacts the Go proxy and go.dev."
   },
   "haskell.haskell": {
     "version": "2.8.3",

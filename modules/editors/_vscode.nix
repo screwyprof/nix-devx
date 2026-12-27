@@ -62,8 +62,12 @@ in
         };
         # The shell supplies the tools, so no daily look for newer ones.
         go = {
-          # Also finds version 2, which the shell has. "golangci-lint-v2" would look for a program of that name, and
-          # report nothing when there is none.
+          # Without this it downloads and builds either one when missing, without asking.
+          "go.alternateTools" = {
+            gopls = "gopls";
+            golangci-lint = "golangci-lint";
+          };
+          # Works with version 2, which the shell has. "golangci-lint-v2" would mean a program of that name.
           "go.lintTool" = "golangci-lint";
           "go.toolsManagement.checkForUpdates" = "off";
           "go.survey.prompt" = false;

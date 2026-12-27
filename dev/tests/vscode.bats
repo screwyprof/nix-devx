@@ -233,7 +233,8 @@ assert_settings() {
   assert_settings "$off languages.scala.enable = true;" '{ "metals.customServerLauncher": "metals" }'
   assert_settings "$off languages.go.enable = true;" \
     '{ "go.toolsManagement.checkForUpdates": "off", "go.survey.prompt": false,
-      "go.lintTool": "golangci-lint" }'
+      "go.lintTool": "golangci-lint",
+      "go.alternateTools": { "gopls": "gopls", "golangci-lint": "golangci-lint" } }'
   assert_settings "$off languages.rust.enable = true;" \
     '{ "[rust]": { "editor.defaultFormatter": "rust-lang.rust-analyzer" }, "rust-analyzer.check.command": "clippy",
       "rust-analyzer.server.path": "rust-analyzer" }'
