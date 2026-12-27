@@ -36,7 +36,7 @@ build_dir() {
          # MULTI-element deliberately: a one-element selection cannot detect a manifest built from a
          # SUBSET, which is the stale-manifest shape. Caught by mutation — `.nix` alone has one entry,
          # so truncating the manifest to its first element left all three tests green.
-         exts = with (f.lib.vscodeExtensionsFor pkgs); nix ++ rust ++ haskell ++ scala ++ ocaml; }
+         exts = with (f.lib.vscodeExtensionsFor pkgs); nix ++ rust ++ haskell ++ scala ++ ocaml ++ typescript ++ astro; }
   " 2>&1
 }
 
@@ -90,7 +90,7 @@ eval_fragment_source() {
       f = builtins.getFlake \"git+file://$FLAKE_ROOT\";
       pkgs = import f.inputs.nixpkgs { system = builtins.currentSystem; config.allowUnfree = true; };
       m = f.lib.vscodeServerHomeModule { inherit pkgs;
-            exts = with (f.lib.vscodeExtensionsFor pkgs); nix ++ rust ++ haskell ++ scala ++ ocaml; };
+            exts = with (f.lib.vscodeExtensionsFor pkgs); nix ++ rust ++ haskell ++ scala ++ ocaml ++ typescript ++ astro; };
     in m.home.file.\".vscode-server/extensions\".source
   " 2>&1
 }
@@ -185,4 +185,16 @@ haskell.language-haskell
 ocamllabs.ocaml-platform
 scalameta.metals
 scala-lang.scala"
+}
+
+@test "an Astro site gets the TypeScript extensions and Astro's own" {
+  run --separate-stderr nix eval --raw --impure --expr "
+    let
+      f = builtins.getFlake \"git+file://$FLAKE_ROOT\";
+      sets = f.lib.vscodeExtensionsFor f.inputs.nixpkgs.legacyPackages.\${builtins.currentSystem};
+    in builtins.concatStringsSep \"\\n\" (map (e: e.vscodeExtUniqueId) (sets.typescript ++ sets.astro))"
+  assert_success
+  assert_output "dbaeumer.vscode-eslint
+esbenp.prettier-vscode
+astro-build.astro-vscode"
 }
