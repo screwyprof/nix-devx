@@ -60,9 +60,25 @@ in
           "nix.enableLanguageServer" = true;
           "nix.serverSettings".nixd.formatting.command = [ "nixfmt" ];
         };
+        # The shell supplies the tools, so no daily look for newer ones.
+        go = {
+          "go.toolsManagement.checkForUpdates" = "off";
+          "go.survey.prompt" = false;
+        };
         # Otherwise the first start asks how to get a server, and "Automatically" means GHCup, not this shell.
-        haskell."haskell.serverExecutablePath" = "haskell-language-server-wrapper";
-        ocaml."ocaml.sandbox".kind = "global";
+        haskell = {
+          "haskell.serverExecutablePath" = "haskell-language-server-wrapper";
+          "haskell.manageHLS" = "PATH";
+          "haskell.upgradeGHCup" = false;
+        };
+        ocaml = {
+          # Any other kind can install a server, for a dune package project without asking.
+          "ocaml.sandbox".kind = "global";
+          # Listing dune's tasks runs dune on the project.
+          "ocaml.dune.autoDetect" = false;
+        };
+        # Otherwise it downloads a launcher nobody verifies, and its server from Maven.
+        scala."metals.customServerLauncher" = "metals";
         # nixpkgs points the extension at its own analyzer, which a custom `languages.rust.toolchain` may not match.
         rust."rust-analyzer.server.path" = "rust-analyzer";
       };

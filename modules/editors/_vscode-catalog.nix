@@ -65,6 +65,58 @@ let
         '';
       });
 
+  # Changes to an extension's manifest: what a project's own settings must not decide.
+  hardening =
+    let
+      userOnly =
+        settings:
+        lib.concatMapStringsSep " | " (
+          s: ''(.contributes.configuration.properties."${s}" // error("no setting ${s}")).scope = "machine"''
+        ) settings;
+    in
+    {
+      # Either one runs a program of the project's choice, around `direnv allow`.
+      "mkhl.direnv" = userOnly [
+        "direnv.path.executable"
+        "direnv.extraEnv"
+      ];
+      "jnoortheen.nix-ide" = userOnly [
+        "nix.serverPath"
+        "nix.formatterPath"
+      ];
+      # Its settings can name directories outside the project, whose files it then rewrites, renames or deletes.
+      "pkief.material-icon-theme" = ''
+        .capabilities.untrustedWorkspaces = {
+          supported: "limited",
+          restrictedConfigurations: (.contributes.configuration.properties | keys)
+        }
+      '';
+      # Without a sandbox a diagram can read files and send them to a URL.
+      "jebbs.plantuml" = ''
+        .contributes.configuration.properties."plantuml.java" |= (
+          if .default == "${lib.getExe pkgs.plantuml}" then .default = "${lib.getExe plantumlSandboxed}"
+          else error("unexpected plantuml.java") end)
+      '';
+    };
+
+  plantumlSandboxed = pkgs.writeShellScriptBin "plantuml" ''
+    export PLANTUML_SECURITY_PROFILE=SANDBOX
+    exec ${lib.getExe pkgs.plantuml} "$@"
+  '';
+
+  harden =
+    id: ext:
+    if hardening ? ${id} then
+      ext.overrideAttrs (old: {
+        postInstall = (old.postInstall or "") + ''
+          manifest="$out/$installPrefix/package.json"
+          ${lib.getExe pkgs.jq} ${lib.escapeShellArg hardening.${id}} "$manifest" > "$TMPDIR/manifest.json"
+          cp "$TMPDIR/manifest.json" "$manifest"
+        '';
+      })
+    else
+      ext;
+
   build =
     id: entry:
     if entry ? platforms then
@@ -80,4 +132,4 @@ let
       else
         throw "nix-devx: ${id} is vetted at ${entry.version}, but nixpkgs-vscode has ${ext.version}";
 in
-lib.mapAttrs build entries
+lib.mapAttrs (id: entry: harden id (build id entry)) entries

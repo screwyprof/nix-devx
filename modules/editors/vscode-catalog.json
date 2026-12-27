@@ -4,7 +4,7 @@
     "released": "2026-12-24",
     "publisherDomain": "https://anthropic.com",
     "downloadsCode": "asks",
-    "note": "Bundles its own `claude`, which talks to Anthropic and can install plugins you accept.",
+    "note": "Bundles its own `claude`, which talks to Anthropic and can install plugins you accept. New chats may start in Auto mode: `claudeCode.initialPermissionMode`.",
     "early": {
       "version": "*",
       "why": "Several releases a week from a verified publisher; kept in step with the CLI."
@@ -15,21 +15,22 @@
     "released": "2026-12-10",
     "publisherDomain": "https://astro.build",
     "downloadsCode": "no",
-    "hash": "sha256-j6tmAJsHhuejWQJrslUVT13tSDjZjrWhwSxYRr2CEjE="
+    "hash": "sha256-j6tmAJsHhuejWQJrslUVT13tSDjZjrWhwSxYRr2CEjE=",
+    "note": "Runs the project's Prettier and its Astro integrations once you trust the project."
   },
   "contextmapper.context-mapper-vscode-extension": {
     "version": "6.12.0",
     "released": "2024-08-30",
     "publisherDomain": null,
     "downloadsCode": "no",
-    "note": "Ships a Java language server."
+    "note": "Ships a Java language server with old libraries. Runs `dot` for diagrams. Never run a stranger's Freemarker template."
   },
   "dbaeumer.vscode-eslint": {
     "version": "3.0.34",
     "released": "2026-07-16",
     "publisherDomain": "https://microsoft.com",
     "downloadsCode": "no",
-    "note": "Runs the project's ESLint, with its config and plugins."
+    "note": "Runs the project's ESLint, config and plugins once you trust the project."
   },
   "dracula-theme.theme-dracula": {
     "version": "2.25.1",
@@ -43,28 +44,21 @@
     "released": "2026-03-16",
     "publisherDomain": "https://prettier.io",
     "downloadsCode": "no",
-    "note": "Runs the project's Prettier, with its config and plugins."
-  },
-  "fill-labs.dependi": {
-    "version": "1.20.0",
-    "released": "2026-09-15",
-    "publisherDomain": "https://dependi.io",
-    "downloadsCode": "no",
-    "note": "Sends dependency names to package registries and osv.dev."
+    "note": "Runs the project's Prettier, config and plugins once you trust the project. Versions before 12.4.0 did so without trust."
   },
   "golang.go": {
     "version": "0.58.0",
     "released": "2026-10-20",
     "publisherDomain": "https://go.dev",
-    "downloadsCode": "asks",
-    "note": "Offers `go install` for tools it cannot find. Asks proxy.golang.org for new versions."
+    "downloadsCode": "yes",
+    "note": "Installs `gopls` with `go install`, without asking, if it is not on PATH. Asks for other tools. Contacts the Go proxy and go.dev."
   },
   "haskell.haskell": {
     "version": "2.8.3",
     "released": "2026-10-22",
     "publisherDomain": null,
     "downloadsCode": "asks",
-    "note": "Can install a toolchain through GHCup, unless `haskell.serverExecutablePath` is set.",
+    "note": "In GHCup mode upgrades GHCup without asking and offers toolchains. Our settings turn that mode off.",
     "hash": "sha256-p+7Yy00uwwl2cchArX3QoUwicRZF6IzvawTYgQsp9CI="
   },
   "haskell.language-haskell": {
@@ -72,21 +66,22 @@
     "released": "2026-06-15",
     "publisherDomain": null,
     "downloadsCode": "no",
-    "hash": "sha256-wDGvGKI+YDwkbYKV0ijnB3+NwWPZAuwLN4MpFV37KFs="
+    "hash": "sha256-wDGvGKI+YDwkbYKV0ijnB3+NwWPZAuwLN4MpFV37KFs=",
+    "note": "Was `justusadam.language-haskell` until given to the Haskell organisation in 2026."
   },
   "jebbs.plantuml": {
     "version": "2.18.1",
     "released": "2024-04-11",
     "publisherDomain": null,
     "downloadsCode": "no",
-    "note": "Ships plantuml.jar. Sends diagrams to a server only if one is configured."
+    "note": "Runs nixpkgs' PlantUML, which we put in its sandbox: no local or remote `!include`. Sends diagrams to a server only if one is configured."
   },
   "jetbrains.goland-server": {
     "version": "0.0.240",
     "released": "2026-12-16",
     "publisherDomain": "https://www.jetbrains.com",
     "downloadsCode": "no",
-    "note": "Ships its server. Would download one from download.jetbrains.com only if that were missing.",
+    "note": "Ships its server, partly obfuscated. Contacts jetbrains.com at every start. Each build stops working 30 days after its release.",
     "early": {
       "version": "0.0.240",
       "why": "In use before the catalog."
@@ -112,21 +107,21 @@
     "released": "2026-07-24",
     "publisherDomain": null,
     "downloadsCode": "no",
-    "note": "Runs `nixd` from the shell."
+    "note": "Runs `nixd` from the shell. We stop project settings from naming another program."
   },
   "mkhl.direnv": {
     "version": "0.17.0",
     "released": "2024-03-12",
     "publisherDomain": null,
     "downloadsCode": "no",
-    "note": "Runs the project's .envrc once you allow it."
+    "note": "Runs the project's .envrc once you allow it, and shares its environment with every extension. We stop project settings from going around that."
   },
   "ms-vscode-remote.remote-containers": {
     "version": "0.489.0",
     "released": "2026-12-10",
     "publisherDomain": "https://microsoft.com",
     "downloadsCode": "yes",
-    "note": "Installs the VS Code server in containers. Sends telemetry to Microsoft.",
+    "note": "Installs the VS Code server in containers. A container can ask the host for Git and Docker logins, whatever the settings. Sends telemetry to Microsoft.",
     "hash": "sha256-66x7HQ+ZTLdUcP+2au7kz/pOK1cvZPz16LryCEVcgqs=",
     "unfree": true
   },
@@ -135,20 +130,25 @@
     "released": "2026-08-26",
     "publisherDomain": "https://microsoft.com",
     "downloadsCode": "yes",
-    "note": "Installs the VS Code server on a remote that lacks it. Sends telemetry to Microsoft."
+    "note": "Installs the VS Code server on a remote that lacks it. A hostile remote can run code on your machine. Sends telemetry to Microsoft.",
+    "leftOut": [
+      "ms-vscode-remote.remote-ssh-edit",
+      "ms-vscode.remote-explorer"
+    ]
   },
   "ocamllabs.ocaml-platform": {
     "version": "2.4.0",
     "released": "2026-09-19",
     "publisherDomain": null,
-    "downloadsCode": "asks",
-    "note": "Offers to install opam or dune with a script from the web."
+    "downloadsCode": "yes",
+    "note": "Installs its server through dune without asking in dune package projects. Our settings turn that off."
   },
   "pkief.material-icon-theme": {
     "version": "5.41.0",
     "released": "2026-12-04",
     "publisherDomain": null,
-    "downloadsCode": "no"
+    "downloadsCode": "no",
+    "note": "Changes its icon files, and others if a project's settings say so. We make it ignore those until you trust the project."
   },
   "pkief.material-product-icons": {
     "version": "1.7.1",
@@ -157,34 +157,20 @@
     "downloadsCode": "no",
     "note": "No code: a theme."
   },
-  "premparihar.gotestexplorer": {
-    "version": "0.1.13",
-    "released": "2020-09-26",
-    "publisherDomain": null,
-    "downloadsCode": "no",
-    "note": "Runs `go test`. Do not update blindly: after six years without a release, three came on 2026-10-22.",
-    "hash": "sha256-CIqZ1yE9bAHuKvVcdD+Ph8kPgo/a9N+zqELYWxVV8F8="
-  },
-  "ritwickdey.liveserver": {
-    "version": "5.7.10",
-    "released": "2026-02-27",
-    "publisherDomain": null,
-    "downloadsCode": "no",
-    "note": "Serves the workspace over HTTP when started."
-  },
   "rust-lang.rust-analyzer": {
     "version": "0.3.2803",
     "released": "2026-02-23",
     "publisherDomain": "https://www.rust-lang.org",
     "downloadsCode": "no",
-    "note": "Runs `rust-analyzer`, which runs the project's build scripts."
+    "note": "Runs the project's build scripts and macros. Client from the 2026-02-16 source; the server comes from the shell or nixpkgs."
   },
   "ryanluker.vscode-coverage-gutters": {
     "version": "2.15.0",
     "released": "2026-09-24",
     "publisherDomain": null,
     "downloadsCode": "no",
-    "hash": "sha256-t45frwfUVhNMJOllVCereNBBhCj3pCO4nCnrZskYndk="
+    "hash": "sha256-t45frwfUVhNMJOllVCereNBBhCj3pCO4nCnrZskYndk=",
+    "note": "Only reads coverage files."
   },
   "scala-lang.scala": {
     "version": "0.5.10",
@@ -198,7 +184,7 @@
     "released": "2026-12-14",
     "publisherDomain": null,
     "downloadsCode": "yes",
-    "note": "Downloads its language server from Maven on first use.",
+    "note": "Downloads an unverified launcher from GitHub and its server from Maven, unless `metals.customServerLauncher` is set. Our settings set it.",
     "early": {
       "version": "1.74.0",
       "why": "In use before the catalog."
@@ -210,19 +196,20 @@
     "released": "2024-12-20",
     "publisherDomain": null,
     "downloadsCode": "no",
-    "note": "Fetches schemas from schemastore.org."
+    "note": "Fetches the schemastore.org catalog, and any schema URL a TOML file names, unless `evenBetterToml.schema.enabled` is false."
   },
   "usernamehw.errorlens": {
     "version": "3.30.0",
     "released": "2026-10-22",
     "publisherDomain": null,
-    "downloadsCode": "no"
+    "downloadsCode": "no",
+    "note": "Contacts nothing by itself."
   },
   "vadimcn.vscode-lldb": {
     "version": "1.12.2",
     "released": "2026-04-21",
     "publisherDomain": null,
     "downloadsCode": "no",
-    "note": "Ships a debugger. Would download one from GitHub only if that were missing."
+    "note": "Ships a debugger. A `vscode://` link can start any program after VS Code's own prompt: never tick \"do not ask again\"."
   }
 }

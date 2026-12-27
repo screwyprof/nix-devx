@@ -13,22 +13,23 @@ let
     id: catalog.${id} or (throw "nix-devx: ${id} is not in modules/editors/vscode-catalog.json")
   );
 
-  # Work beside either Go engine.
-  goTesting = [
-    "ryanluker.vscode-coverage-gutters"
-    "premparihar.gotestexplorer"
-  ];
+  goCoverage = "ryanluker.vscode-coverage-gutters"; # works beside either Go engine
 in
 builtins.mapAttrs (_: vetted) {
   # Two engines for one language: pick ONE, both register themselves for Go files.
-  go = [ "golang.go" ] ++ goTesting;
-  goJetbrains = [ "jetbrains.goland-server" ] ++ goTesting; # UNFREE
+  go = [
+    "golang.go"
+    goCoverage
+  ];
+  goJetbrains = [
+    "jetbrains.goland-server" # UNFREE
+    goCoverage
+  ];
 
   rust = [
     "rust-lang.rust-analyzer" # nixpkgs points it at its own analyzer; `editors.vscode.settings` at the devShell's
     "tamasfe.even-better-toml"
     "vadimcn.vscode-lldb"
-    "fill-labs.dependi" # UNFREE
   ];
 
   nix = [ "jnoortheen.nix-ide" ];

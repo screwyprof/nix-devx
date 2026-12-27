@@ -28,10 +28,28 @@ What it does not stop:
 | `note` | what else it runs or contacts |
 | `early` | `why` a release younger than 14 days is accepted, and for which `version` (`*`: every one) |
 | `hash`, or `platforms` | the marketplace file; without either it comes from `nixpkgs-vscode` |
+| `leftOut` | extensions it would bring along, which we do not install |
 | `unfree` | set for a marketplace file with an unfree license, so it needs `allowUnfree` |
 
 nixpkgs builds a few from source instead of the marketplace file, `vadimcn.vscode-lldb` for one. For those the
 marketplace facts describe the same version, not the same file.
+
+## Trust
+
+Nearly every extension here runs code from a project you trust: its linter, its build scripts, its settings. Restricted
+Mode is what stops a hostile project, so keep `security.workspace.trust.enabled` on, and do not trust a project just to
+look at it.
+
+A few would do harm even so. The catalog changes their manifests, in `modules/editors/_vscode-catalog.nix`:
+
+- direnv and Nix IDE: a project's settings cannot choose the program they run.
+- Material Icon Theme: ignores the settings of a project you have not trusted.
+- PlantUML: runs in its sandbox, so a diagram cannot `!include` files or URLs. The built-in library still works.
+
+`editors.vscode.settings` turns off downloads where the shell has the tool.
+
+Telemetry is a user setting, which `nix-devx` cannot set for you: put `"telemetry.telemetryLevel": "off"` in yours, and
+`"intellij.go.dataSharing": "none"` for GoLand.
 
 ## Using it
 
@@ -68,31 +86,28 @@ To update or add an entry:
 
 | Extension | Version | Released | Verified domain | Runs downloaded code | Note |
 |---|---|---|---|---|---|
-| [anthropic.claude-code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) | 2.1.358 | 2026-12-24 | anthropic.com | asks | Bundles its own `claude`, which talks to Anthropic and can install plugins you accept. Under 14 days old when listed: Several releases a week from a verified publisher; kept in step with the CLI. |
-| [astro-build.astro-vscode](https://marketplace.visualstudio.com/items?itemName=astro-build.astro-vscode) | 2.17.7 | 2026-12-10 | astro.build | no |  |
-| [contextmapper.context-mapper-vscode-extension](https://marketplace.visualstudio.com/items?itemName=contextmapper.context-mapper-vscode-extension) | 6.12.0 | 2024-08-30 | **none** | no | Ships a Java language server. |
-| [dbaeumer.vscode-eslint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) | 3.0.34 | 2026-07-16 | microsoft.com | no | Runs the project's ESLint, with its config and plugins. |
+| [anthropic.claude-code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) | 2.1.358 | 2026-12-24 | anthropic.com | asks | Bundles its own `claude`, which talks to Anthropic and can install plugins you accept. New chats may start in Auto mode: `claudeCode.initialPermissionMode`. Under 14 days old when listed: Several releases a week from a verified publisher; kept in step with the CLI. |
+| [astro-build.astro-vscode](https://marketplace.visualstudio.com/items?itemName=astro-build.astro-vscode) | 2.17.7 | 2026-12-10 | astro.build | no | Runs the project's Prettier and its Astro integrations once you trust the project. |
+| [contextmapper.context-mapper-vscode-extension](https://marketplace.visualstudio.com/items?itemName=contextmapper.context-mapper-vscode-extension) | 6.12.0 | 2024-08-30 | **none** | no | Ships a Java language server with old libraries. Runs `dot` for diagrams. Never run a stranger's Freemarker template. |
+| [dbaeumer.vscode-eslint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) | 3.0.34 | 2026-07-16 | microsoft.com | no | Runs the project's ESLint, config and plugins once you trust the project. |
 | [dracula-theme.theme-dracula](https://marketplace.visualstudio.com/items?itemName=dracula-theme.theme-dracula) | 2.25.1 | 2024-07-17 | draculatheme.com | no | No code: a theme. |
-| [esbenp.prettier-vscode](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) | 12.4.0 | 2026-03-16 | prettier.io | no | Runs the project's Prettier, with its config and plugins. |
-| [fill-labs.dependi](https://marketplace.visualstudio.com/items?itemName=fill-labs.dependi) | 1.20.0 | 2026-09-15 | dependi.io | no | Sends dependency names to package registries and osv.dev. |
-| [golang.go](https://marketplace.visualstudio.com/items?itemName=golang.go) | 0.58.0 | 2026-10-20 | go.dev | asks | Offers `go install` for tools it cannot find. Asks proxy.golang.org for new versions. |
-| [haskell.haskell](https://marketplace.visualstudio.com/items?itemName=haskell.haskell) | 2.8.3 | 2026-10-22 | **none** | asks | Can install a toolchain through GHCup, unless `haskell.serverExecutablePath` is set. |
-| [haskell.language-haskell](https://marketplace.visualstudio.com/items?itemName=haskell.language-haskell) | 3.8.0 | 2026-06-15 | **none** | no |  |
-| [jebbs.plantuml](https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml) | 2.18.1 | 2024-04-11 | **none** | no | Ships plantuml.jar. Sends diagrams to a server only if one is configured. |
-| [jetbrains.goland-server](https://marketplace.visualstudio.com/items?itemName=jetbrains.goland-server) | 0.0.240 | 2026-12-16 | www.jetbrains.com | no | Ships its server. Would download one from download.jetbrains.com only if that were missing. Under 14 days old when listed: In use before the catalog. |
-| [jnoortheen.nix-ide](https://marketplace.visualstudio.com/items?itemName=jnoortheen.nix-ide) | 0.5.13 | 2026-07-24 | **none** | no | Runs `nixd` from the shell. |
-| [mkhl.direnv](https://marketplace.visualstudio.com/items?itemName=mkhl.direnv) | 0.17.0 | 2024-03-12 | **none** | no | Runs the project's .envrc once you allow it. |
-| [ms-vscode-remote.remote-containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) | 0.489.0 | 2026-12-10 | microsoft.com | yes | Installs the VS Code server in containers. Sends telemetry to Microsoft. |
-| [ms-vscode-remote.remote-ssh](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) | 0.128.0 | 2026-08-26 | microsoft.com | yes | Installs the VS Code server on a remote that lacks it. Sends telemetry to Microsoft. |
-| [ocamllabs.ocaml-platform](https://marketplace.visualstudio.com/items?itemName=ocamllabs.ocaml-platform) | 2.4.0 | 2026-09-19 | **none** | asks | Offers to install opam or dune with a script from the web. |
-| [pkief.material-icon-theme](https://marketplace.visualstudio.com/items?itemName=pkief.material-icon-theme) | 5.41.0 | 2026-12-04 | **none** | no |  |
+| [esbenp.prettier-vscode](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) | 12.4.0 | 2026-03-16 | prettier.io | no | Runs the project's Prettier, config and plugins once you trust the project. Versions before 12.4.0 did so without trust. |
+| [golang.go](https://marketplace.visualstudio.com/items?itemName=golang.go) | 0.58.0 | 2026-10-20 | go.dev | yes | Installs `gopls` with `go install`, without asking, if it is not on PATH. Asks for other tools. Contacts the Go proxy and go.dev. |
+| [haskell.haskell](https://marketplace.visualstudio.com/items?itemName=haskell.haskell) | 2.8.3 | 2026-10-22 | **none** | asks | In GHCup mode upgrades GHCup without asking and offers toolchains. Our settings turn that mode off. |
+| [haskell.language-haskell](https://marketplace.visualstudio.com/items?itemName=haskell.language-haskell) | 3.8.0 | 2026-06-15 | **none** | no | Was `justusadam.language-haskell` until given to the Haskell organisation in 2026. |
+| [jebbs.plantuml](https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml) | 2.18.1 | 2024-04-11 | **none** | no | Runs nixpkgs' PlantUML, which we put in its sandbox: no local or remote `!include`. Sends diagrams to a server only if one is configured. |
+| [jetbrains.goland-server](https://marketplace.visualstudio.com/items?itemName=jetbrains.goland-server) | 0.0.240 | 2026-12-16 | www.jetbrains.com | no | Ships its server, partly obfuscated. Contacts jetbrains.com at every start. Each build stops working 30 days after its release. Under 14 days old when listed: In use before the catalog. |
+| [jnoortheen.nix-ide](https://marketplace.visualstudio.com/items?itemName=jnoortheen.nix-ide) | 0.5.13 | 2026-07-24 | **none** | no | Runs `nixd` from the shell. We stop project settings from naming another program. |
+| [mkhl.direnv](https://marketplace.visualstudio.com/items?itemName=mkhl.direnv) | 0.17.0 | 2024-03-12 | **none** | no | Runs the project's .envrc once you allow it, and shares its environment with every extension. We stop project settings from going around that. |
+| [ms-vscode-remote.remote-containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) | 0.489.0 | 2026-12-10 | microsoft.com | yes | Installs the VS Code server in containers. A container can ask the host for Git and Docker logins, whatever the settings. Sends telemetry to Microsoft. |
+| [ms-vscode-remote.remote-ssh](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) | 0.128.0 | 2026-08-26 | microsoft.com | yes | Installs the VS Code server on a remote that lacks it. A hostile remote can run code on your machine. Sends telemetry to Microsoft. |
+| [ocamllabs.ocaml-platform](https://marketplace.visualstudio.com/items?itemName=ocamllabs.ocaml-platform) | 2.4.0 | 2026-09-19 | **none** | yes | Installs its server through dune without asking in dune package projects. Our settings turn that off. |
+| [pkief.material-icon-theme](https://marketplace.visualstudio.com/items?itemName=pkief.material-icon-theme) | 5.41.0 | 2026-12-04 | **none** | no | Changes its icon files, and others if a project's settings say so. We make it ignore those until you trust the project. |
 | [pkief.material-product-icons](https://marketplace.visualstudio.com/items?itemName=pkief.material-product-icons) | 1.7.1 | 2024-07-13 | **none** | no | No code: a theme. |
-| [premparihar.gotestexplorer](https://marketplace.visualstudio.com/items?itemName=premparihar.gotestexplorer) | 0.1.13 | 2020-09-26 | **none** | no | Runs `go test`. Do not update blindly: after six years without a release, three came on 2026-10-22. |
-| [ritwickdey.liveserver](https://marketplace.visualstudio.com/items?itemName=ritwickdey.liveserver) | 5.7.10 | 2026-02-27 | **none** | no | Serves the workspace over HTTP when started. |
-| [rust-lang.rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer) | 0.3.2803 | 2026-02-23 | www.rust-lang.org | no | Runs `rust-analyzer`, which runs the project's build scripts. |
-| [ryanluker.vscode-coverage-gutters](https://marketplace.visualstudio.com/items?itemName=ryanluker.vscode-coverage-gutters) | 2.15.0 | 2026-09-24 | **none** | no |  |
+| [rust-lang.rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer) | 0.3.2803 | 2026-02-23 | www.rust-lang.org | no | Runs the project's build scripts and macros. Client from the 2026-02-16 source; the server comes from the shell or nixpkgs. |
+| [ryanluker.vscode-coverage-gutters](https://marketplace.visualstudio.com/items?itemName=ryanluker.vscode-coverage-gutters) | 2.15.0 | 2026-09-24 | **none** | no | Only reads coverage files. |
 | [scala-lang.scala](https://marketplace.visualstudio.com/items?itemName=scala-lang.scala) | 0.5.10 | 2026-06-11 | **none** | no | No code: a grammar. |
-| [scalameta.metals](https://marketplace.visualstudio.com/items?itemName=scalameta.metals) | 1.74.0 | 2026-12-14 | **none** | yes | Downloads its language server from Maven on first use. Under 14 days old when listed: In use before the catalog. |
-| [tamasfe.even-better-toml](https://marketplace.visualstudio.com/items?itemName=tamasfe.even-better-toml) | 0.21.2 | 2024-12-20 | **none** | no | Fetches schemas from schemastore.org. |
-| [usernamehw.errorlens](https://marketplace.visualstudio.com/items?itemName=usernamehw.errorlens) | 3.30.0 | 2026-10-22 | **none** | no |  |
-| [vadimcn.vscode-lldb](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb) | 1.12.2 | 2026-04-21 | **none** | no | Ships a debugger. Would download one from GitHub only if that were missing. |
+| [scalameta.metals](https://marketplace.visualstudio.com/items?itemName=scalameta.metals) | 1.74.0 | 2026-12-14 | **none** | yes | Downloads an unverified launcher from GitHub and its server from Maven, unless `metals.customServerLauncher` is set. Our settings set it. Under 14 days old when listed: In use before the catalog. |
+| [tamasfe.even-better-toml](https://marketplace.visualstudio.com/items?itemName=tamasfe.even-better-toml) | 0.21.2 | 2024-12-20 | **none** | no | Fetches the schemastore.org catalog, and any schema URL a TOML file names, unless `evenBetterToml.schema.enabled` is false. |
+| [usernamehw.errorlens](https://marketplace.visualstudio.com/items?itemName=usernamehw.errorlens) | 3.30.0 | 2026-10-22 | **none** | no | Contacts nothing by itself. |
+| [vadimcn.vscode-lldb](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb) | 1.12.2 | 2026-04-21 | **none** | no | Ships a debugger. A `vscode://` link can start any program after VS Code's own prompt: never tick "do not ask again". |

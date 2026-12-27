@@ -80,7 +80,6 @@ expr_of() {
     in builtins.concatStringsSep "\n" (builtins.attrNames refused)'
   assert_success
   assert_output "anthropic.claude-code
-fill-labs.dependi
 jetbrains.goland-server
 ms-vscode-remote.remote-containers
 ms-vscode-remote.remote-ssh"
@@ -104,6 +103,60 @@ ms-vscode-remote.remote-ssh"
 @test "nothing else in the repo takes extensions from elsewhere" {
   run git -C "$FLAKE_ROOT" grep -lE '(^|[^a-z-])vscode-extensions|[vV]scodeMarketplace|buildVscodeExtension' -- '*.nix'
   assert_output "modules/editors/_vscode-catalog.nix"
+}
+
+@test "an extension that brings others along brings only listed ones" {
+  local dirs
+  dirs="$(nix build --no-link --print-out-paths --impure \
+    --expr "$(expr_of 'builtins.attrValues (f.lib.vscodeCatalog pkgs)')" 2>/dev/null)"
+  assert_equal "$(wc -l <<< "$dirs")" "$(jq length "$CATALOG")"
+  run jq -rs --slurpfile catalog "$CATALOG" '.[] | "\(.publisher).\(.name)" as $id
+    | (.extensionPack // []) + (.extensionDependencies // []) | .[] | ascii_downcase
+    | select(startswith("vscode.") | not)
+    | select(in($catalog[0]) or IN($catalog[0][$id | ascii_downcase].leftOut[]?) | not) | "\($id) brings \(.)"' \
+    $(sed 's#$#/share/vscode/extensions/*/package.json#' <<< "$dirs")
+  assert_success
+  assert_output ""
+}
+
+# Build extension $1 and print its manifest.
+manifest() {
+  local out
+  out="$(nix build --no-link --print-out-paths --impure --expr "$(expr_of "(f.lib.vscodeCatalog pkgs).\"$1\"")" 2>/dev/null)"
+  cat "$out"/share/vscode/extensions/*/package.json
+}
+setting() { manifest "$1" | jq -r --arg k "$2" --arg f "$3" '.contributes.configuration.properties[$k][$f]'; }
+
+@test "a project's settings cannot choose what direnv and nix-ide run" {
+  local s
+  for s in direnv.path.executable direnv.extraEnv; do assert_equal "$s $(setting mkhl.direnv "$s" scope)" "$s machine"; done
+  for s in nix.serverPath nix.formatterPath; do
+    assert_equal "$s $(setting jnoortheen.nix-ide "$s" scope)" "$s machine"
+  done
+}
+
+@test "an untrusted project cannot configure the icon theme, which would let it change files elsewhere" {
+  run --separate-stderr manifest pkief.material-icon-theme
+  assert_success
+  run jq -c '[.capabilities.untrustedWorkspaces.supported,
+    (.contributes.configuration.properties | keys) - .capabilities.untrustedWorkspaces.restrictedConfigurations]' <<< "$output"
+  assert_output '["limited",[]]'
+}
+
+@test "a diagram cannot read files or fetch URLs" {
+  local plantuml; plantuml="$(setting jebbs.plantuml plantuml.java default)"
+  # Other profiles refuse the file below but fetch URLs.
+  run cat "$plantuml"
+  assert_line 'export PLANTUML_SECURITY_PROFILE=SANDBOX'
+  echo secret-content > "$BATS_TEST_TMPDIR/secret.iuml"
+  printf '@startuml\n!include %s\nA -> B\n@enduml\n' "$BATS_TEST_TMPDIR/secret.iuml" > "$BATS_TEST_TMPDIR/bad.puml"
+  printf '@startuml\n!include <C4/C4_Context>\nPerson(p, "Reader")\n@enduml\n' > "$BATS_TEST_TMPDIR/good.puml"
+  run "$plantuml" -Djava.awt.headless=true -pipe -tsvg < "$BATS_TEST_TMPDIR/bad.puml"
+  refute_output --partial secret-content
+  assert_output --partial 'annot include'
+  run "$plantuml" -pipe -tsvg < "$BATS_TEST_TMPDIR/good.puml"
+  assert_success
+  assert_output --partial Reader
 }
 
 @test "the table in the docs matches the catalog" {

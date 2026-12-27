@@ -162,8 +162,7 @@ declared() {
   assert_output "mkhl.direnv
 usernamehw.errorlens
 golang.Go
-ryanluker.vscode-coverage-gutters
-premparihar.gotestexplorer"
+ryanluker.vscode-coverage-gutters"
 }
 
 @test "choosing JetBrains replaces the official Go extension" {
@@ -172,8 +171,7 @@ premparihar.gotestexplorer"
   assert_output "mkhl.direnv
 usernamehw.errorlens
 JetBrains.goland-server
-ryanluker.vscode-coverage-gutters
-premparihar.gotestexplorer"
+ryanluker.vscode-coverage-gutters"
 }
 
 @test "JetBrains Go is refused without allowUnfree" {
@@ -228,18 +226,24 @@ assert_settings() {
     "nix.serverSettings": { "nixd": { "formatting": { "command": ["nixfmt"] } } }
   }'
   assert_settings "$off languages.haskell.enable = true;" \
-    '{ "haskell.serverExecutablePath": "haskell-language-server-wrapper" }'
-  assert_settings "$off languages.ocaml.enable = true;" '{ "ocaml.sandbox": { "kind": "global" } }'
+    '{ "haskell.serverExecutablePath": "haskell-language-server-wrapper", "haskell.manageHLS": "PATH",
+      "haskell.upgradeGHCup": false }'
+  assert_settings "$off languages.ocaml.enable = true;" \
+    '{ "ocaml.sandbox": { "kind": "global" }, "ocaml.dune.autoDetect": false }'
+  assert_settings "$off languages.scala.enable = true;" '{ "metals.customServerLauncher": "metals" }'
+  assert_settings "$off languages.go.enable = true;" \
+    '{ "go.toolsManagement.checkForUpdates": "off", "go.survey.prompt": false }'
   assert_settings "$off languages.rust.enable = true;" '{ "rust-analyzer.server.path": "rust-analyzer" }'
 }
 
 @test "direnv's setting comes along with a language's" {
   assert_settings 'languages.ocaml.enable = true;' \
-    '{ "direnv.restart.automatic": true, "ocaml.sandbox": { "kind": "global" } }'
+    '{ "direnv.restart.automatic": true, "ocaml.sandbox": { "kind": "global" },
+      "ocaml.dune.autoDetect": false }'
 }
 
 @test "a language that is off, and direnv turned off, bring no settings" {
-  run --separate-stderr declared settings 'languages.go.enable = true; editors.vscode.direnv.enable = false;'
+  run --separate-stderr declared settings 'editors.vscode.direnv.enable = false;'
   assert_success
   assert_output "{}"
 }
