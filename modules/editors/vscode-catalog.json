@@ -11,10 +11,11 @@
     }
   },
   "astro-build.astro-vscode": {
-    "version": "2.17.4",
-    "released": "2026-11-10",
+    "version": "2.17.7",
+    "released": "2026-12-10",
     "publisherDomain": "https://astro.build",
-    "downloadsCode": "no"
+    "downloadsCode": "no",
+    "hash": "sha256-j6tmAJsHhuejWQJrslUVT13tSDjZjrWhwSxYRr2CEjE="
   },
   "contextmapper.context-mapper-vscode-extension": {
     "version": "6.12.0",
@@ -103,7 +104,8 @@
         "arch": "darwin-arm64",
         "hash": "sha256-PtmwnFduJb1zE4tmvlUXbik0bJ/1zfLqaqB7lpBc+6s="
       }
-    }
+    },
+    "unfree": true
   },
   "jnoortheen.nix-ide": {
     "version": "0.5.13",
@@ -120,11 +122,13 @@
     "note": "Runs the project's .envrc once you allow it."
   },
   "ms-vscode-remote.remote-containers": {
-    "version": "0.469.0",
-    "released": "2026-09-08",
+    "version": "0.489.0",
+    "released": "2026-12-10",
     "publisherDomain": "https://microsoft.com",
     "downloadsCode": "yes",
-    "note": "Installs the VS Code server in containers. Sends telemetry to Microsoft."
+    "note": "Installs the VS Code server in containers. Sends telemetry to Microsoft.",
+    "hash": "sha256-66x7HQ+ZTLdUcP+2au7kz/pOK1cvZPz16LryCEVcgqs=",
+    "unfree": true
   },
   "ms-vscode-remote.remote-ssh": {
     "version": "0.128.0",
@@ -176,11 +180,11 @@
     "note": "Runs `rust-analyzer`, which runs the project's build scripts."
   },
   "ryanluker.vscode-coverage-gutters": {
-    "version": "2.14.0",
-    "released": "2025-08-27",
+    "version": "2.15.0",
+    "released": "2026-09-24",
     "publisherDomain": null,
     "downloadsCode": "no",
-    "hash": "sha256-waF3FmncUsXqWFWGRy9X7RQ29BDRYlaqyFhEXg4HXNo="
+    "hash": "sha256-t45frwfUVhNMJOllVCereNBBhCj3pCO4nCnrZskYndk="
   },
   "scala-lang.scala": {
     "version": "0.5.10",

@@ -73,6 +73,19 @@ expr_of() {
   assert_output --partial "expected haskell.haskell 9.9.9, the file is haskell.haskell $listed"
 }
 
+@test "unfree extensions still need allowUnfree" {
+  nix_eval 'let
+      strict = import f.inputs.nixpkgs { system = builtins.currentSystem; };
+      refused = pkgs.lib.filterAttrs (_: e: !(builtins.tryEval e.drvPath).success) (f.lib.vscodeCatalog strict);
+    in builtins.concatStringsSep "\n" (builtins.attrNames refused)'
+  assert_success
+  assert_output "anthropic.claude-code
+fill-labs.dependi
+jetbrains.goland-server
+ms-vscode-remote.remote-containers
+ms-vscode-remote.remote-ssh"
+}
+
 @test "a version that was not vetted is refused" {
   nix_eval '(catalogOf (entries // {
     "mkhl.direnv" = entries."mkhl.direnv" // { version = "0.0.1"; };

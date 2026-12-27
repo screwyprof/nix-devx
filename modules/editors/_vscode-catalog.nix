@@ -40,6 +40,9 @@ let
             exit 1
           fi
         '';
+        meta =
+          (old.meta or { })
+          // lib.optionalAttrs (entries.${id}.unfree or false) { license = lib.licenses.unfree; };
       });
 
   # GoLand's engine: one VSIX per platform, bundling a JetBrains backend and its own Java runtime.
@@ -60,9 +63,6 @@ let
             '"win32"!==external_node_os_namespaceObject.platform()&&(0,external_fs_.chmodSync)(t,493),t}' \
             ' t}'
         '';
-        meta = (old.meta or { }) // {
-          license = lib.licenses.unfree;
-        };
       });
 
   build =
