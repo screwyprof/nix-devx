@@ -61,7 +61,7 @@ in
         # Otherwise the first start asks how to get a server, and "Automatically" means GHCup, not this shell.
         haskell."haskell.serverExecutablePath" = "haskell-language-server-wrapper";
         ocaml."ocaml.sandbox".kind = "global";
-        # nixpkgs points the extension at its own rust-analyzer, which a custom `languages.rust.toolchain` may not match.
+        # nixpkgs points the extension at its own analyzer, which a custom `languages.rust.toolchain` may not match.
         rust."rust-analyzer.server.path" = "rust-analyzer";
       };
     in
