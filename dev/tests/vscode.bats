@@ -232,8 +232,11 @@ assert_settings() {
     '{ "ocaml.sandbox": { "kind": "global" }, "ocaml.dune.autoDetect": false }'
   assert_settings "$off languages.scala.enable = true;" '{ "metals.customServerLauncher": "metals" }'
   assert_settings "$off languages.go.enable = true;" \
-    '{ "go.toolsManagement.checkForUpdates": "off", "go.survey.prompt": false }'
-  assert_settings "$off languages.rust.enable = true;" '{ "rust-analyzer.server.path": "rust-analyzer" }'
+    '{ "go.toolsManagement.checkForUpdates": "off", "go.survey.prompt": false,
+      "go.lintTool": "golangci-lint" }'
+  assert_settings "$off languages.rust.enable = true;" \
+    '{ "[rust]": { "editor.defaultFormatter": "rust-lang.rust-analyzer" }, "rust-analyzer.check.command": "clippy",
+      "rust-analyzer.server.path": "rust-analyzer" }'
 }
 
 @test "direnv's setting comes along with a language's" {
@@ -245,7 +248,8 @@ assert_settings() {
 @test "languages that are off bring no settings, beside one that is on or alone" {
   local off='editors.vscode.direnv.enable = false;'
   assert_settings "$off languages.nix.enable = false; languages.rust.enable = true;" \
-    '{ "rust-analyzer.server.path": "rust-analyzer" }'
+    '{ "[rust]": { "editor.defaultFormatter": "rust-lang.rust-analyzer" }, "rust-analyzer.check.command": "clippy",
+      "rust-analyzer.server.path": "rust-analyzer" }'
   run --separate-stderr declared settings "$off"
   assert_success
   assert_output "{}"

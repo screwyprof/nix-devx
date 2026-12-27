@@ -62,6 +62,9 @@ in
         };
         # The shell supplies the tools, so no daily look for newer ones.
         go = {
+          # Also finds version 2, which the shell has. "golangci-lint-v2" would look for a program of that name, and
+          # report nothing when there is none.
+          "go.lintTool" = "golangci-lint";
           "go.toolsManagement.checkForUpdates" = "off";
           "go.survey.prompt" = false;
         };
@@ -79,8 +82,12 @@ in
         };
         # Otherwise it downloads a launcher nobody verifies, and its server from Maven.
         scala."metals.customServerLauncher" = "metals";
-        # nixpkgs points the extension at its own analyzer, which a custom `languages.rust.toolchain` may not match.
-        rust."rust-analyzer.server.path" = "rust-analyzer";
+        rust = {
+          "[rust]"."editor.defaultFormatter" = "rust-lang.rust-analyzer";
+          "rust-analyzer.check.command" = "clippy";
+          # nixpkgs points the extension at its own analyzer, which a custom `languages.rust.toolchain` may not match.
+          "rust-analyzer.server.path" = "rust-analyzer";
+        };
       };
     in
     {
