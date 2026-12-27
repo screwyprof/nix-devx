@@ -174,11 +174,42 @@
         "nixpkgs-vscode": "nixpkgs-vscode"
       },
       "locked": {
-        "lastModified": 1798364653,
-        "narHash": "sha256-bYe4r8l2L1z64539R5xhRoJ7ezk35zaTe+43WaKjd6E=",
+        "lastModified": 1798368723,
+        "narHash": "sha256-LdIsjUi0Xg8zWoLecGk8Yp3uLS3WhnNUroimZGAYVBc=",
         "owner": "screwyprof",
         "repo": "nix-devx",
-        "rev": "b69380d70cbbaf2f996ab89cea8bb85802364bf3",
+        "rev": "5f4e0dde3722064542d56b717c24052ee139bb5a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "screwyprof",
+        "repo": "nix-devx",
+        "type": "github"
+      }
+    },
+    "nix-devx_2": {
+      "inputs": {
+        "flake-parts": [
+          "operator",
+          "flake-parts"
+        ],
+        "import-tree": [
+          "operator",
+          "import-tree"
+        ],
+        "nixpkgs": [
+          "operator",
+          "nixpkgs"
+        ],
+        "nixpkgs-master": "nixpkgs-master_2",
+        "nixpkgs-vscode": "nixpkgs-vscode_2"
+      },
+      "locked": {
+        "lastModified": 1798365390,
+        "narHash": "sha256-QKDJFlv0d7jYH5URkhv7zslGhUCdjH8dteWLqTd/hr4=",
+        "owner": "screwyprof",
+        "repo": "nix-devx",
+        "rev": "859e4cee5b0996b1cbee7a2d1efedbd54701a98d",
         "type": "github"
       },
       "original": {
@@ -296,7 +327,39 @@
         "type": "github"
       }
     },
+    "nixpkgs-master_2": {
+      "locked": {
+        "lastModified": 1797994305,
+        "narHash": "sha256-7j4ocrr8RCHpZKjxy8FpEKVk9riHL2M8t9qgm23jACw=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e69cd10943bbcb06fcbbbf5ac3b5510a23bc58c4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "master",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-vscode": {
+      "locked": {
+        "lastModified": 1798263493,
+        "narHash": "sha256-Xzd94Vb2UCVgPn2bCJ3LAsga+oRiIb8/d8sUdNqcZNY=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "dc6ea0273c338051f4e9a3cbfc6f6525e1a04aa0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "dc6ea0273c338051f4e9a3cbfc6f6525e1a04aa0",
+        "type": "github"
+      }
+    },
+    "nixpkgs-vscode_2": {
       "locked": {
         "lastModified": 1798263493,
         "narHash": "sha256-Xzd94Vb2UCVgPn2bCJ3LAsga+oRiIb8/d8sUdNqcZNY=",
@@ -326,6 +389,7 @@
           "import-tree"
         ],
         "nix-colors": "nix-colors",
+        "nix-devx": "nix-devx_2",
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",
         "nix-themes": "nix-themes",
@@ -337,17 +401,17 @@
         "zimfw-nix": "zimfw-nix"
       },
       "locked": {
-        "lastModified": 1798181194,
-        "narHash": "sha256-yaiegr4/JbjjQQO/F74tRXjmpZC7utl/hz4U3R/F3d8=",
+        "lastModified": 1798368185,
+        "narHash": "sha256-66jD9ntMwqx5WzBnKdPr4XSvn3vKMcRKce08oKxM4ec=",
         "owner": "screwyprof",
         "repo": "nix-config",
-        "rev": "3610cb094257607d153c56217551afa5166f6e8b",
+        "rev": "f2a2124bb3f894a2b6266010f24973f9f5397033",
         "type": "github"
       },
       "original": {
         "owner": "screwyprof",
         "repo": "nix-config",
-        "rev": "3610cb094257607d153c56217551afa5166f6e8b",
+        "rev": "f2a2124bb3f894a2b6266010f24973f9f5397033",
         "type": "github"
       }
     },
