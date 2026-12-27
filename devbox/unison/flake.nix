@@ -14,7 +14,7 @@
     };
     # The operator's home, which this flake extends. It follows our inputs so one nixpkgs serves both.
     operator = {
-      url = "github:screwyprof/nix-config/f2a2124bb3f894a2b6266010f24973f9f5397033";
+      url = "github:screwyprof/nix-config/3c73c53efe3ac2c003c5015d21ccc8cec4d81de6";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.import-tree.follows = "nix-devx/import-tree";
