@@ -1,3 +1,5 @@
+# Applied with nix-devx's OWN `nixpkgs-vscode` (see flake-modules.nix).
+{ nixpkgs-vscode, vscodeServerExtensions }:
 { lib, flake-parts-lib, ... }:
 let
   inherit (lib)
@@ -35,7 +37,7 @@ in
       # question being asked: is this language enabled, if it is even present?
       enabled = name: config.languages.${name}.enable or false;
       cfg = config.editors.vscode;
-      all = import ./_vscode-sets.nix pkgs;
+      all = import ./_vscode-sets.nix (import ./_vscode-catalog.nix { inherit nixpkgs-vscode; } pkgs);
       sets = {
         inherit (all)
           rust
@@ -58,9 +60,25 @@ in
           "nix.enableLanguageServer" = true;
           "nix.serverSettings".nixd.formatting.command = [ "nixfmt" ];
         };
+        # The shell supplies the tools, so no daily look for newer ones.
+        go = {
+          "go.toolsManagement.checkForUpdates" = "off";
+          "go.survey.prompt" = false;
+        };
         # Otherwise the first start asks how to get a server, and "Automatically" means GHCup, not this shell.
-        haskell."haskell.serverExecutablePath" = "haskell-language-server-wrapper";
-        ocaml."ocaml.sandbox".kind = "global";
+        haskell = {
+          "haskell.serverExecutablePath" = "haskell-language-server-wrapper";
+          "haskell.manageHLS" = "PATH";
+          "haskell.upgradeGHCup" = false;
+        };
+        ocaml = {
+          # Any other kind can install a server, for a dune package project without asking.
+          "ocaml.sandbox".kind = "global";
+          # Listing dune's tasks runs dune on the project.
+          "ocaml.dune.autoDetect" = false;
+        };
+        # Otherwise it downloads a launcher nobody verifies, and its server from Maven.
+        scala."metals.customServerLauncher" = "metals";
         # nixpkgs points the extension at its own analyzer, which a custom `languages.rust.toolchain` may not match.
         rust."rust-analyzer.server.path" = "rust-analyzer";
       };
@@ -146,9 +164,9 @@ in
       # mkhl.direnv loads the devShell into the extension host; without it the language
       # extensions below have no binaries.
       config.editors.vscode.extensions =
-        optionals cfg.direnv.enable [ pkgs.vscode-extensions.mkhl.direnv ]
-        ++ optionals cfg.errorlens.enable [ pkgs.vscode-extensions.usernamehw.errorlens ]
-        ++ optionals (config.ai.claude.enable or false) [ pkgs.vscode-extensions.anthropic.claude-code ]
+        optionals cfg.direnv.enable all.direnv
+        ++ optionals cfg.errorlens.enable all.errorlens
+        ++ optionals (config.ai.claude.enable or false) all.claude
         ++ concatMap (name: optionals (enabled name) sets.${name}) (builtins.attrNames sets);
 
       # Extensions see a changed devShell only after a restart. In a remote window direnv reloads the whole window.
@@ -158,18 +176,9 @@ in
           map (name: optionalAttrs (enabled name) settings.${name}) (builtins.attrNames settings)
         );
 
-      # The packaged form, composed from the list above so the two cannot drift. Inlined rather than
-      # calling `flake.lib.vscodeServerExtensions`: inside `mkPerSystemOption`, `config` is the PER-SYSTEM
-      # config and has no `flake` attribute, so reaching the lib from here is not available.
-      config.editors.vscode.extensionsDir = pkgs.buildEnv {
-        name = "vscode-server-extensions";
-        paths = cfg.extensions ++ [
-          (pkgs.writeTextFile {
-            name = "vscode-server-extensions-json";
-            text = pkgs.vscode-utils.toExtensionJson cfg.extensions;
-            destination = "/share/vscode/extensions/extensions.json";
-          })
-        ];
+      config.editors.vscode.extensionsDir = vscodeServerExtensions {
+        inherit pkgs;
+        exts = cfg.extensions;
       };
     }
   );

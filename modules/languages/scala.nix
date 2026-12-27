@@ -27,7 +27,8 @@ in
       config = mkIf cfg.enable {
         languages.scala.devShell = pkgs.mkShellNoCC {
           nativeBuildInputs = [
-            pkgs.jdk # Metals runs its server on it
+            pkgs.jdk
+            pkgs.metals
             pkgs.sbt
             pkgs.scala-cli
           ];

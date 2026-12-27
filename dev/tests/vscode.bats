@@ -134,8 +134,10 @@ declared() {
       out = f.inputs.flake-parts.lib.mkFlake { inputs = f.inputs // { self = f; }; } {
         systems = [ system ];
         imports = [ f.flakeModules.editors-vscode ] ++ map (l: f.flakeModules.\"languages-\${l}\") [ \"go\" \"haskell\" \"nix\" \"rust\" \"scala\" \"ocaml\" ];
-        perSystem = { config, ... }: {
+        perSystem = { config, pkgs, ... }: {
           _module.args.pkgs = import f.inputs.nixpkgs { inherit system; config.allowUnfree = true; };
+          legacyPackages.packaged = config.editors.vscode.extensionsDir.drvPath;
+          legacyPackages.expected = (f.lib.vscodeServerExtensions { inherit pkgs; exts = config.editors.vscode.extensions; }).drvPath;
           legacyPackages.ids = builtins.concatStringsSep \"\\n\" (map (e: e.vscodeExtUniqueId) config.editors.vscode.extensions);
           legacyPackages.settings = builtins.toJSON config.editors.vscode.settings;
           $2
@@ -145,14 +147,22 @@ declared() {
   "
 }
 
+@test "extensionsDir packages exactly the extensions the shell declares" {
+  run --separate-stderr declared expected 'languages.go.enable = true;'
+  assert_success
+  local expected="$output"
+  run --separate-stderr declared packaged 'languages.go.enable = true;'
+  assert_success
+  assert_output "$expected"
+}
+
 @test "Go brings the official extension by default" {
   run --separate-stderr declared ids 'languages.go.enable = true;'
   assert_success
   assert_output "mkhl.direnv
 usernamehw.errorlens
 golang.Go
-ryanluker.vscode-coverage-gutters
-premparihar.gotestexplorer"
+ryanluker.vscode-coverage-gutters"
 }
 
 @test "choosing JetBrains replaces the official Go extension" {
@@ -161,8 +171,7 @@ premparihar.gotestexplorer"
   assert_output "mkhl.direnv
 usernamehw.errorlens
 JetBrains.goland-server
-ryanluker.vscode-coverage-gutters
-premparihar.gotestexplorer"
+ryanluker.vscode-coverage-gutters"
 }
 
 @test "JetBrains Go is refused without allowUnfree" {
@@ -217,18 +226,27 @@ assert_settings() {
     "nix.serverSettings": { "nixd": { "formatting": { "command": ["nixfmt"] } } }
   }'
   assert_settings "$off languages.haskell.enable = true;" \
-    '{ "haskell.serverExecutablePath": "haskell-language-server-wrapper" }'
-  assert_settings "$off languages.ocaml.enable = true;" '{ "ocaml.sandbox": { "kind": "global" } }'
+    '{ "haskell.serverExecutablePath": "haskell-language-server-wrapper", "haskell.manageHLS": "PATH",
+      "haskell.upgradeGHCup": false }'
+  assert_settings "$off languages.ocaml.enable = true;" \
+    '{ "ocaml.sandbox": { "kind": "global" }, "ocaml.dune.autoDetect": false }'
+  assert_settings "$off languages.scala.enable = true;" '{ "metals.customServerLauncher": "metals" }'
+  assert_settings "$off languages.go.enable = true;" \
+    '{ "go.toolsManagement.checkForUpdates": "off", "go.survey.prompt": false }'
   assert_settings "$off languages.rust.enable = true;" '{ "rust-analyzer.server.path": "rust-analyzer" }'
 }
 
 @test "direnv's setting comes along with a language's" {
   assert_settings 'languages.ocaml.enable = true;' \
-    '{ "direnv.restart.automatic": true, "ocaml.sandbox": { "kind": "global" } }'
+    '{ "direnv.restart.automatic": true, "ocaml.sandbox": { "kind": "global" },
+      "ocaml.dune.autoDetect": false }'
 }
 
-@test "a language that is off, and direnv turned off, bring no settings" {
-  run --separate-stderr declared settings 'languages.go.enable = true; editors.vscode.direnv.enable = false;'
+@test "languages that are off bring no settings, beside one that is on or alone" {
+  local off='editors.vscode.direnv.enable = false;'
+  assert_settings "$off languages.nix.enable = false; languages.rust.enable = true;" \
+    '{ "rust-analyzer.server.path": "rust-analyzer" }'
+  run --separate-stderr declared settings "$off"
   assert_success
   assert_output "{}"
 }
