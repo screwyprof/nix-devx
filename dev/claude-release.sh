@@ -25,11 +25,12 @@ curl -fsS "$base/claude-code-releases/$version/manifest.zst.json.sig" -o "$work/
 
 export GNUPGHOME="$work/gnupg"
 mkdir -m 700 "$GNUPGHOME"
-gpg --quiet --batch --import "$work/key.asc" 2> /dev/null
+gpg --quiet --batch --import "$work/key.asc"
 status="$(gpg --batch --status-fd 1 --verify "$work/sig" "$manifest" 2> /dev/null)" || true
 
-# GOODSIG alone is any key in the file; VALIDSIG ends with the fingerprint of the primary key.
-if ! grep -q '^\[GNUPG:\] GOODSIG ' <<< "$status" ||
+# VALIDSIG ends with the fingerprint of the primary key. gpg prints it for a revoked or expired key too, so any
+# signature that is not plainly good refuses the file.
+if grep -Eq '^\[GNUPG:\] (REVKEYSIG|EXPKEYSIG|EXPSIG|BADSIG|ERRSIG) ' <<< "$status" ||
   ! grep -Eq "^\[GNUPG:\] VALIDSIG .* $fingerprint\$" <<< "$status"; then
   echo "claude-code $version: PROBLEM not signed by Anthropic"
   exit 1

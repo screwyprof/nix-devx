@@ -125,11 +125,8 @@
               # are the same class — npm shells out to them for tarballs.
               export PATH=${
                 pkgs.lib.makeBinPath [
-                  # The ACP agent (`agent_kind = "acp"`, server `claude-code`) spawns
-                  # `npx -y @agentclientprotocol/claude-agent-acp`, which in turn needs a `claude` on
-                  # PATH. Without it the conversation dies with nothing rendered — the frontend does not
-                  # surface a ConversationErrorEvent. The devShell had claude; the UNIT did not, and the
-                  # unit is what the agent server inherits.
+                  # The devShell has claude; without this the UNIT does not, and the unit is what the agent
+                  # server inherits.
                   #
                   # THE WRAPPER, not `pkgs.claude-code`: ACP is non-interactive, so a permission prompt
                   # has no tty and the turn hangs. `claudeUnrestricted` always passes
@@ -149,6 +146,9 @@
                   pkgs.jq
                 ]
               }
+              # The ACP agent (`agent_kind = "acp"`, server `claude-code`) runs `@agentclientprotocol/claude-agent-acp`,
+              # which ignores PATH: without this it starts the claude that npm downloads with it.
+              export CLAUDE_CODE_EXECUTABLE=${claudeUnrestricted}/bin/claude
               if [ -r /run/devbox/secrets.env ]; then
                 set -a; . /run/devbox/secrets.env; set +a
               fi

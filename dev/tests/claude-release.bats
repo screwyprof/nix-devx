@@ -18,6 +18,16 @@ check() {
   run "$ROOT/dev/claude-release.sh" "$PINNED" "file://$PUBLISHED"
 }
 
+# Replaces the published key and signature with our own, and sets $OWN to that key's fingerprint.
+sign_with_own_key() {
+  export GNUPGHOME="$BATS_TEST_TMPDIR/own"
+  mkdir -m 700 "$GNUPGHOME"
+  gpg --quiet --batch --passphrase '' --quick-gen-key 'Anthropic <security@anthropic.com>'
+  gpg --armor --export > "$PUBLISHED/keys/claude-code.asc"
+  gpg --quiet --batch --yes --detach-sign -o "$PUBLISHED/claude-code-releases/2.1.355/manifest.zst.json.sig" "$PINNED"
+  OWN="$(gpg --list-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')"
+}
+
 @test "nixpkgs-claude and nixpkgs-vscode are pinned to a commit, so nix flake update leaves them alone" {
   for input in nixpkgs-claude nixpkgs-vscode; do
     run jq -r --arg input "$input" '.nodes[.nodes.root.inputs[$input]].original.rev' "$ROOT/flake.lock"
@@ -53,14 +63,31 @@ check() {
 }
 
 @test "check: refuses a signature by another key" {
-  export GNUPGHOME="$BATS_TEST_TMPDIR/other"
-  mkdir -m 700 "$GNUPGHOME"
-  gpg --quiet --batch --passphrase '' --quick-gen-key 'Anthropic <security@anthropic.com>'
-  gpg --armor --export > "$PUBLISHED/keys/claude-code.asc"
-  gpg --quiet --batch --yes --detach-sign -o "$PUBLISHED/claude-code-releases/2.1.355/manifest.zst.json.sig" "$PINNED"
+  sign_with_own_key
   check
   assert_failure
   assert_output "claude-code 2.1.355: PROBLEM not signed by Anthropic"
+}
+
+@test "check: refuses the right key once it is revoked" {
+  sign_with_own_key
+  sed "s/^fingerprint=.*/fingerprint=$OWN/" "$ROOT/dev/claude-release.sh" > "$BATS_TEST_TMPDIR/trusts-own.sh"
+
+  run bash "$BATS_TEST_TMPDIR/trusts-own.sh" "$PINNED" "file://$PUBLISHED"
+  assert_success
+
+  sed 's/^:---/---/' "$GNUPGHOME/openpgp-revocs.d/$OWN.rev" | gpg --quiet --batch --import
+  gpg --armor --export > "$PUBLISHED/keys/claude-code.asc"
+  run bash "$BATS_TEST_TMPDIR/trusts-own.sh" "$PINNED" "file://$PUBLISHED"
+  assert_failure
+  assert_output "claude-code 2.1.355: PROBLEM not signed by Anthropic"
+}
+
+@test "check: says why when the published key is not a key" {
+  echo junk > "$PUBLISHED/keys/claude-code.asc"
+  check
+  assert_failure
+  assert_output --partial 'no valid OpenPGP data found'
 }
 
 @test "check: fails when nothing is published for the version" {
