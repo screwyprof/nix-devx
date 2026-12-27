@@ -83,6 +83,7 @@ let
       "jnoortheen.nix-ide" = userOnly [
         "nix.serverPath"
         "nix.formatterPath"
+        "nix.serverSettings" # names the formatter that nixd runs
       ];
       # Its settings can name directories outside the project, whose files it then rewrites, renames or deletes.
       "pkief.material-icon-theme" = ''
@@ -92,7 +93,8 @@ let
         }
       '';
       # Without a sandbox a diagram can read files and send them to a URL.
-      "jebbs.plantuml" = ''
+      "jebbs.plantuml" = userOnly [ "plantuml.java" ] + ''
+        |
         .contributes.configuration.properties."plantuml.java" |= (
           if .default == "${lib.getExe pkgs.plantuml}" then .default = "${lib.getExe plantumlSandboxed}"
           else error("unexpected plantuml.java") end)

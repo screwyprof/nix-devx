@@ -15,6 +15,7 @@ table="$(jq -r '
     | [ "[\(.key)](https://marketplace.visualstudio.com/items?itemName=\(.key))", $e.version, $e.released,
         ($e.publisherDomain // "**none**" | sub("^https://"; "")), $e.downloadsCode,
         ([ $e.note, ($e.early // empty | "Under 14 days old when listed: \(.why)") ] | map(values) | join(" ")) ]
-    | "| \(map(gsub("\\|"; "\\|")) | join(" | ")) |")' "$root/modules/editors/vscode-catalog.json")"
+    | "| \(map(gsub("\\s+"; " ") | gsub("\\|"; "\\|")) | join(" | ")) |")' "$root/modules/editors/vscode-catalog.json")"
+[ "$(wc -l <<< "$table")" -gt 2 ] || { echo "the catalog is empty" >&2; exit 1; }
 above="$(sed "\\|^$marker\$|q" "$doc")"
 printf '%s\n\n%s\n' "$above" "$table" > "$doc"

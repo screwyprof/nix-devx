@@ -127,12 +127,13 @@ manifest() {
 }
 setting() { manifest "$1" | jq -r --arg k "$2" --arg f "$3" '.contributes.configuration.properties[$k][$f]'; }
 
-@test "a project's settings cannot choose what direnv and nix-ide run" {
+@test "a project's settings cannot choose what direnv, nix-ide and PlantUML run" {
   local s
   for s in direnv.path.executable direnv.extraEnv; do assert_equal "$s $(setting mkhl.direnv "$s" scope)" "$s machine"; done
-  for s in nix.serverPath nix.formatterPath; do
+  for s in nix.serverPath nix.formatterPath nix.serverSettings; do
     assert_equal "$s $(setting jnoortheen.nix-ide "$s" scope)" "$s machine"
   done
+  assert_equal "$(setting jebbs.plantuml plantuml.java scope)" machine
 }
 
 @test "an untrusted project cannot configure the icon theme, which would let it change files elsewhere" {
@@ -164,6 +165,23 @@ setting() { manifest "$1" | jq -r --arg k "$2" --arg f "$3" '.contributes.config
   "$FLAKE_ROOT/dev/vscode-catalog-table.sh" "$BATS_TEST_TMPDIR/doc.md"
   run diff "$FLAKE_ROOT/docs/vscode-catalog.md" "$BATS_TEST_TMPDIR/doc.md"
   assert_success
+}
+
+@test "the table refuses an empty catalog, and keeps a note on its row" {
+  local repo="$BATS_TEST_TMPDIR/repo"
+  mkdir -p "$repo/dev" "$repo/docs" "$repo/modules/editors"
+  cp "$FLAKE_ROOT/dev/vscode-catalog-table.sh" "$repo/dev/"
+  cp "$FLAKE_ROOT/docs/vscode-catalog.md" "$repo/docs/"
+  : > "$repo/modules/editors/vscode-catalog.json"
+  run "$repo/dev/vscode-catalog-table.sh"
+  assert_failure
+  run diff "$FLAKE_ROOT/docs/vscode-catalog.md" "$repo/docs/vscode-catalog.md"
+  assert_success
+  jq '{ "a.b": (.["golang.go"] + { note: "one\ntwo | three" }) }' "$CATALOG" > "$repo/modules/editors/vscode-catalog.json"
+  run "$repo/dev/vscode-catalog-table.sh"
+  assert_success
+  run tail -n 1 "$repo/docs/vscode-catalog.md"
+  assert_output --partial '| one two \| three |'
 }
 
 # The check script against a made-up marketplace: extension a.b, vetted at 1.0.0.

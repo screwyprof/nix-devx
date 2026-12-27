@@ -58,7 +58,7 @@
     "released": "2026-10-22",
     "publisherDomain": null,
     "downloadsCode": "asks",
-    "note": "In GHCup mode upgrades GHCup without asking and offers toolchains. Our settings turn that mode off.",
+    "note": "In GHCup mode upgrades GHCup without asking and offers toolchains. Our settings turn that mode off, unless a trusted project's say otherwise.",
     "hash": "sha256-p+7Yy00uwwl2cchArX3QoUwicRZF6IzvawTYgQsp9CI="
   },
   "haskell.language-haskell": {
@@ -141,7 +141,7 @@
     "released": "2026-09-19",
     "publisherDomain": null,
     "downloadsCode": "yes",
-    "note": "Installs its server through dune without asking in dune package projects. Our settings turn that off."
+    "note": "Installs its server through dune without asking in dune package projects. Our settings turn that off, unless a trusted project's say otherwise."
   },
   "pkief.material-icon-theme": {
     "version": "5.41.0",
@@ -184,7 +184,7 @@
     "released": "2026-12-14",
     "publisherDomain": null,
     "downloadsCode": "yes",
-    "note": "Downloads an unverified launcher from GitHub and its server from Maven, unless `metals.customServerLauncher` is set. Our settings set it.",
+    "note": "Downloads an unverified launcher from GitHub and its server from Maven. Our settings use the shell's `metals` instead, unless a trusted project's say otherwise.",
     "early": {
       "version": "1.74.0",
       "why": "In use before the catalog."
