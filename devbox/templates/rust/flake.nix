@@ -77,6 +77,7 @@
               {
                 editors.vscode.enable = true;
                 editors.vscode.extensions = config.editors.vscode.extensions;
+                editors.vscode.settings = config.editors.vscode.settings;
               }
             ];
           }).activationPackage

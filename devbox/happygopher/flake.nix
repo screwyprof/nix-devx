@@ -78,7 +78,7 @@
                     config.editors.vscode.extensions
                     ++ (with inputs.nix-devx.lib.vscodeExtensionsFor pkgs; typescript ++ astro);
                   # The repo is Prettier-formatted, .astro included (through the plugin in its Prettier config).
-                  settings = {
+                  settings = config.editors.vscode.settings // {
                     "editor.formatOnSave" = true;
                     "editor.defaultFormatter" = "esbenp.prettier-vscode";
                   };
