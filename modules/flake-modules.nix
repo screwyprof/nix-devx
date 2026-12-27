@@ -25,9 +25,10 @@
 
   # The same language -> extension table the vscode adapter uses, exposed for consumers that have no
   # shell eval to hang it off — a home-manager config choosing extensions for a laptop, or a devbox
-  # session flake composing a per-project set. Takes pkgs, returns { go, rust, nix } lists.
+  # session flake composing a per-project set. Takes pkgs, returns { go, goJetbrains, rust, nix } lists;
+  # `go` and `goJetbrains` conflict, so take one.
   #
-  #   inputs.nix-devx.lib.vscodeExtensionsFor pkgs  ->  { go = [...]; rust = [...]; nix = [...]; }
+  #   inputs.nix-devx.lib.vscodeExtensionsFor pkgs  ->  { go = [...]; goJetbrains = [...]; … }
   flake.lib.vscodeExtensionsFor = pkgs: import ./editors/_vscode-sets.nix pkgs;
 
   # The same extensions, PACKAGED as a directory a consumer can place verbatim — the extension dirs plus

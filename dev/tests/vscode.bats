@@ -18,6 +18,8 @@ else
   FLAKE_ROOT="$(dirname "$(dirname "$SCRIPT_DIR")")"
 fi
 
+bats_require_minimum_version 1.5.0
+
 setup() {
   bats_load_library bats-support
   bats_load_library bats-assert
@@ -120,4 +122,56 @@ eval_fragment_source() {
   # no extensions at all. Asserting the string in the test above cannot catch that; existence can.
   assert [ -d "$placed" ]
   assert [ -e "$placed/extensions.json" ]
+}
+
+# The ids a shell with the given perSystem config declares, one per line, through the real module.
+# Selection only: goland-server is ~295MB, so on a version bump build it by hand for all three platforms.
+declared_ids() {
+  nix eval --raw --impure --expr "
+    let
+      f = builtins.getFlake \"git+file://$FLAKE_ROOT\";
+      system = builtins.currentSystem;
+      out = f.inputs.flake-parts.lib.mkFlake { inputs = f.inputs // { self = f; }; } {
+        systems = [ system ];
+        imports = [ f.flakeModules.languages-go f.flakeModules.editors-vscode ];
+        perSystem = { config, ... }: {
+          _module.args.pkgs = import f.inputs.nixpkgs { inherit system; config.allowUnfree = true; };
+          languages.go.enable = true;
+          legacyPackages.ids = map (e: e.vscodeExtUniqueId) config.editors.vscode.extensions;
+          $1
+        };
+      };
+    in builtins.concatStringsSep \"\\n\" out.legacyPackages.\${system}.ids
+  "
+}
+
+@test "Go brings the official extension by default" {
+  run --separate-stderr declared_ids ""
+  assert_success
+  assert_output "mkhl.direnv
+usernamehw.errorlens
+golang.Go
+ryanluker.vscode-coverage-gutters
+premparihar.gotestexplorer"
+}
+
+@test "choosing JetBrains replaces the official Go extension" {
+  run --separate-stderr declared_ids 'editors.vscode.go = "jetbrains";'
+  assert_success
+  assert_output "mkhl.direnv
+usernamehw.errorlens
+JetBrains.goland-server
+ryanluker.vscode-coverage-gutters
+premparihar.gotestexplorer"
+}
+
+@test "JetBrains Go is refused without allowUnfree" {
+  run nix eval --raw --impure --expr "
+    let
+      f = builtins.getFlake \"git+file://$FLAKE_ROOT\";
+      pkgs = import f.inputs.nixpkgs { system = builtins.currentSystem; config.allowUnfree = false; };
+    in (builtins.head (f.lib.vscodeExtensionsFor pkgs).goJetbrains).drvPath"
+  assert_failure
+  assert_output --partial goland-server
+  assert_output --partial unfree
 }

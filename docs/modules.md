@@ -72,6 +72,32 @@ nix-devx provides flake-parts modules for development environments.
 
 ---
 
+## Editor Modules
+
+### editors-vscode
+
+Maps the languages a shell enables onto VS Code extensions. Nothing is installed until a consumer places the result.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `go` | `"official"` or `"jetbrains"` | `"official"` | Go extension: `golang.go`, or GoLand's `JetBrains.goland-server` (unfree) |
+| `direnv.enable` | bool | true | Include `mkhl.direnv` |
+| `errorlens.enable` | bool | true | Include `usernamehw.errorlens` |
+
+**Provides:** `editors.vscode.extensions` (the list), `editors.vscode.extensionsDir` (the same set, packaged)
+
+The two Go extensions conflict, so a project picks one:
+
+```nix
+languages.go.enable = true;
+editors.vscode.go = "jetbrains";
+```
+
+**Outside a shell:** `nix-devx.lib.vscodeExtensionsFor pkgs` returns the lists `go`, `goJetbrains`, `rust` and
+`nix`. Take `go` or `goJetbrains`, not both.
+
+---
+
 ## AI Modules
 
 ### ai-claude

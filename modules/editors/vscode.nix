@@ -32,8 +32,17 @@ in
       # at all. `or false` guards the whole attrpath — no `options ?` probing, and it reads as the
       # question being asked: is this language enabled, if it is even present?
       enabled = name: config.languages.${name}.enable or false;
-      sets = import ./_vscode-sets.nix pkgs;
       cfg = config.editors.vscode;
+      all = import ./_vscode-sets.nix pkgs;
+      sets = {
+        inherit (all) rust nix;
+        go =
+          {
+            official = all.go;
+            jetbrains = all.goJetbrains;
+          }
+          .${cfg.go};
+      };
     in
     {
       options.editors.vscode = {
@@ -58,6 +67,18 @@ in
           description = ''
             Include `usernamehw.errorlens`, which renders diagnostics inline beside the code.
             Turn off to keep diagnostics in the Problems panel only.
+          '';
+        };
+
+        go = mkOption {
+          type = types.enum [
+            "official"
+            "jetbrains"
+          ];
+          default = "official";
+          description = ''
+            Which Go extension `languages.go.enable` brings: `golang.go` (gopls) or GoLand's
+            `JetBrains.goland-server`. One or the other, because they conflict.
           '';
         };
 
