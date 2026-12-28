@@ -71,6 +71,53 @@ init_template() {
   assert_output --partial 'Nix development environment'
 }
 
+# A project from the template, as a git repository whose shell has been entered once.
+init_template_repo() {
+  init_template "$1"
+  rm flake.nix.orig
+  git init -q
+  git config user.name test
+  git config user.email test@example.invalid
+  git add -A
+  nix develop --command true
+}
+
+# Commits everything and expects the hook named $1 to refuse it.
+assert_commit_refused_by() {
+  git add -A
+  run nix develop --command git commit -m bad
+  assert_failure
+  assert_output --regexp "$1\\.+Failed"
+  run git rev-parse --verify HEAD
+  assert_failure
+  run git ls-files .pre-commit-config.yaml
+  assert_output ""
+}
+
+@test "go template refuses a commit that fails its hooks" {
+  init_template_repo go
+  printf 'module example.invalid/x\n\ngo 1.26\n' > go.mod
+  printf 'package main\n\nfunc main() { undefined() }\n' > main.go
+
+  assert_commit_refused_by golangci-lint
+}
+
+@test "rust template refuses a commit that fails its hooks" {
+  init_template_repo rust
+  mkdir src
+  printf '[package]\nname = "x"\nversion = "0.1.0"\nedition = "2024"\n' > Cargo.toml
+  printf 'fn  main( ) {  }\n' > src/main.rs
+
+  assert_commit_refused_by 'cargo fmt'
+}
+
+@test "nix template refuses a commit that fails its hooks" {
+  init_template_repo nix
+  printf 'x: {a=1;}\n' > bad.nix
+
+  assert_commit_refused_by nixfmt
+}
+
 @test "claude initializes successfully" {
   init_template claude
 

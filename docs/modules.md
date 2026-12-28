@@ -22,6 +22,10 @@ nix-devx provides flake-parts modules for development environments.
 
 ## Language Modules
 
+`hooks` needs `git-hooks.nix`'s flake module, and `config.pre-commit.devShell` in your shell's `inputsFrom`. Without the
+second, the hooks run in `nix flake check` but not on commit. Ignore `.pre-commit-config.yaml` in git: it is generated.
+The templates do all of this.
+
 ### languages-go
 
 | Option | Type | Default | Description |

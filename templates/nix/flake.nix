@@ -53,6 +53,7 @@
             devShells.default = pkgs.mkShellNoCC {
               inputsFrom = [
                 config.languages.nix.devShell
+                config.pre-commit.devShell
               ];
 
               shellHook = ''
