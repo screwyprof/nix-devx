@@ -55,6 +55,7 @@
             devShells.default = pkgs.mkShellNoCC {
               inputsFrom = [
                 config.languages.rust.devShell
+                config.pre-commit.devShell # installs the hooks
               ];
 
               shellHook = ''
