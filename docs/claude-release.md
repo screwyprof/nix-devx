@@ -17,8 +17,7 @@ A bad release can still reach us in two ways, and each has its own guard:
 
 Neither makes `claude` safe to trust with everything: run it in a sandbox.
 
-The VS Code extension brings its own `claude`, which the [catalog](vscode-catalog.md) covers, except in this repo's own
-dev container, which installs the newest extension.
+The VS Code extension brings its own `claude`, which the [catalog](vscode-catalog.md) covers.
 
 ## Checking and updating
 

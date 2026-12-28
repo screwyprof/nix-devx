@@ -74,7 +74,6 @@ Remote-SSH ([details](docs/modules.md#editors-vscode)).
 - **[Claude Code version](docs/claude-release.md)** - The pinned version, and how to check and move it
 - **[Templates](docs/templates.md)** - Available templates
 - **[Dev Shells](docs/shells.md)** - Ad-hoc dev environments
-- **[Dev Container Patterns](docs/devcontainer.md)** - Host vs container setup
 
 ## Developing nix-devx
 
@@ -97,12 +96,11 @@ ignore. The public `templates/` have no lock, so only their direct inputs are ch
 
 **Versatile by design.** Pick your setup at every level:
 
-- **Host or container?** Your choice
 - **direnv or nix develop?** Your choice
 - **Which modules?** Mix and match any combination
 - **How to stack?** Combine devShells via `inputsFrom`
 
-Dev containers can be customized via docker-compose overrides. direnv can be customized per-user via `.envrc` (not committed). This repo uses nix on host for secret injection only, and activates the flake inside the container - but you can do it differently.
+direnv can be customized per-user via `.envrc` (not committed).
 
 ### Architecture
 

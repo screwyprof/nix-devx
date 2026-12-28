@@ -1,7 +1,4 @@
-# Example .envrc for host development
-# 
-# Keep in mind that this file won't be copied to the .devcontainer by default
-# You can adjust .devcontainer/.envrc instead
+# Example .envrc
 #
 # You can inject secrets using sops:
 # if has sops; then
