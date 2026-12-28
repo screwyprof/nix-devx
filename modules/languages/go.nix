@@ -45,21 +45,7 @@ in
           golangci-lint = withGo prev.golangci-lint;
           gofumpt = withGo prev.gofumpt;
           golines = withGo prev.golines;
-          # gci v0.13.x is broken with Go 1.26 due to linkname checks; use v0.14.0
-          gci = (withGo prev.gci).overrideAttrs (old: {
-            version = "0.14.0";
-            src = prev.fetchFromGitHub {
-              owner = "daixiang0";
-              repo = "gci";
-              rev = "v0.14.0";
-              hash = "sha256-+qoHORHUMgr03v3RB+7+g9O/tlDkQKFmKybma0FdhVs=";
-            };
-            vendorHash = "sha256-MS6Ei58HpR/ueqdmGEx15WoSSSwDpQUcxAWz36UnhmA=";
-            subPackages = [ "." ];
-            meta = old.meta // {
-              broken = false;
-            };
-          });
+          gci = withGo prev.gci;
         }
       );
 
