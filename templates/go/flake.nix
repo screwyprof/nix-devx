@@ -55,7 +55,7 @@
             devShells.default = pkgs.mkShellNoCC {
               inputsFrom = [
                 config.languages.go.devShell
-                config.pre-commit.devShell # installs the hooks
+                config.pre-commit.devShell
               ];
 
               shellHook = ''
