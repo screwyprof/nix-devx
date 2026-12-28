@@ -7,8 +7,6 @@
 # .vscode/
 .direnv/
 result*
-.devcontainer/docker-compose.override.yml
-/.devcontainer/.envrc
 
 # AI
 .serena/

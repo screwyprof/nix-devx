@@ -214,8 +214,6 @@ the variable. They are therefore not configurable.
 imported with unfree allowed inside the module, so a consumer needs `allowUnfree = true` only if it sets its own
 `ai.claude.package` from its own `pkgs`.
 
-See [devcontainer.md](devcontainer.md) for host vs container setup with unrestricted mode.
-
 ---
 
 ### ai-bmad-method

@@ -119,41 +119,6 @@
             echo "========"
             echo "Modular development environments with flake-parts"
             echo ""
-            echo "Available devShells:"
-            echo "  nix develop .#default    - This shell (Nix + Claude tooling)"
-            echo "  nix develop .#container  - Container shell (unrestricted Claude)"
-            echo ""
-          '';
-        };
-
-        container = pkgs.mkShellNoCC {
-          inputsFrom = [
-            config.languages.nix.devShell
-            config.ai.claude.devShellUnrestricted
-            config.mcp-servers.devShell
-            config.pre-commit.devShell
-          ];
-
-          nativeBuildInputs = [
-            (pkgs.bats.withLibraries (p: [
-              p.bats-support
-              p.bats-assert
-            ]))
-            pkgs.delta
-            pkgs.gnupg
-            pkgs.shellcheck
-            # vscode.bats compares extensions.json against the directory listing. Undeclared until now,
-            # so those tests failed on a missing interpreter rather than on what they assert.
-            pkgs.jq
-          ];
-
-          shellHook = ''
-            echo "nix-devx (container)"
-            echo "===================="
-            echo "Modular development environments with flake-parts"
-            echo ""
-            echo "Running in unrestricted mode (trusted container environment)"
-            echo ""
           '';
         };
 

@@ -16,7 +16,6 @@ What it does not stop:
 - An extension taken from your own `pkgs.vscode-extensions` is neither checked nor changed as described below.
 - Pointing `nix-devx`'s `nixpkgs-vscode` input elsewhere, with `follows` or an override. The version is still checked,
   the content is not. Leave that input alone.
-- This repo's own dev container, which names extensions without a version, two of them not listed.
 - Installing one by hand where the extensions directory is writable.
 
 ## An entry

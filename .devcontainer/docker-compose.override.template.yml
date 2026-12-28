@@ -1,7 +1,0 @@
-services:
-  nix-devx:
-    env_file:
-      - path: ../.env
-        required: false
-    volumes:
-      - ./.envrc:/workspaces/.envrc:ro
