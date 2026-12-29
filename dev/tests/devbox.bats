@@ -44,6 +44,15 @@ drv_path() {
   done
 }
 
+# A missing skill still evaluates; only building the home would fail.
+@test "every skill a session flake installs exists" {
+  run grep -rhoP --include=flake.nix '\$\{inputs\.nix-devx\}/\Kskills/[^"]+' "$DEVBOX"
+  assert_success
+  for skill in "${lines[@]}"; do
+    assert [ -f "$DEVBOX/../$skill/SKILL.md" ]
+  done
+}
+
 # session <template> -> a session flake made from it, in the current directory
 session() {
   cd "$BATS_TEST_TMPDIR"

@@ -72,6 +72,8 @@
           (inputs.operator.homeConfigurations.devbox-cage.extendModules {
             modules = [
               {
+                home.file.".claude/skills/nix-review".source = "${inputs.nix-devx}/skills/nix-review";
+
                 editors.vscode.enable = true;
                 editors.vscode.extensions = config.editors.vscode.extensions;
                 editors.vscode.settings = config.editors.vscode.settings;
