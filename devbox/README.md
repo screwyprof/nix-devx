@@ -59,6 +59,9 @@ into a read-only bind, so updating it is a node-side act.
 All session flakes share one lock, so that every project gets the same tool versions, and a test enforces it. To
 update, run `nix flake update` in one of them and copy its `flake.lock` to the others.
 
+`devbox`, `testy-eventstorming`, `templates/rust` and `templates/nix` also install [agent skills](../docs/skills.md) from
+this repo.
+
 | flake | what uses it, or what it is |
 |---|---|
 | [`templates/go`](templates/go/) | cqrs, delegator, funky-pumkin, interactor, payment, prettycov, prettycov-review |

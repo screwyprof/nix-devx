@@ -84,6 +84,8 @@
           (inputs.operator.homeConfigurations.devbox-cage.extendModules {
             modules = [
               {
+                home.file.".claude/skills/rust-review".source = "${inputs.nix-devx}/skills/rust-review";
+
                 editors.vscode.enable = true;
                 editors.vscode.extensions =
                   config.editors.vscode.extensions
