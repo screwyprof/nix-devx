@@ -1,6 +1,7 @@
 ---
 name: nix-review
 description: Review Nix code for real defects in flakes, NixOS and home-manager modules, packages and overlays. Use when reviewing a Nix change or pull request, auditing a flake or module, or checking Nix code before shipping.
+license: MIT
 context: fork
 agent: general-purpose
 allowed-tools: Read Bash(grep *) Bash(find *) Bash(git diff *) Bash(git log *) Bash(git status *) Bash(nix eval *) Bash(nix flake show *) Bash(nix flake metadata *)
@@ -81,7 +82,8 @@ The store is readable by every user on the machine, and often copied to a cache.
 
 - Values go in through `lib.escapeShellArg`, programs through `lib.getExe` or a full store path. A
   service or hook has almost nothing on its `PATH`.
-- In a `''` string a shell `${var}` needs `''${var}`; without it Nix substitutes its own value.
+- In a `''` string a shell `${var}` needs `''${var}`; without it Nix substitutes its own
+  `var`, or fails when it has none.
 - Prefer `writeShellApplication`: it runs shellcheck and sets `errexit`, `nounset` and `pipefail`.
   Those have a trap: in `x=$(a | b)` a failure ends the script before the `[ -n "$x" ]` on the next line
   can explain it.

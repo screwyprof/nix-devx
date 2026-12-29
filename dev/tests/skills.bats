@@ -28,9 +28,26 @@ field() {
     run field "$skill" name
     assert_output "$skill"
     assert_regex "$skill" '^[a-z0-9]+(-[a-z0-9]+)*$'
+    assert [ "${#skill}" -le 64 ]
     run field "$skill" description
     assert_output --partial 'Use when '
     assert [ "${#output}" -le 1024 ]
+  done
+}
+
+# Claude Code ignores a field it does not know without saying so. Its fields: https://code.claude.com/docs/en/skills
+@test "every header field is one that something reads" {
+  standard='name|description|license|compatibility|metadata|allowed-tools'
+  claude='when_to_use|argument-hint|arguments|disable-model-invocation|user-invocable|disallowed-tools'
+  claude+='|model|effort|context|agent|background|hooks|paths|shell'
+
+  for file in "$SKILLS"/*/SKILL.md; do
+    # Indented lines and list items belong to the field above them.
+    run awk 'NR > 1 && $0 == "---" { exit } NR > 1 && /^[^ #-]/ { sub(/:.*/, ""); print }' "$file"
+    assert_line name
+    for field in "${lines[@]}"; do
+      assert_regex "$field" "^($standard|$claude)$"
+    done
   done
 }
 

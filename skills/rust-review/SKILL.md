@@ -1,6 +1,7 @@
 ---
 name: rust-review
 description: Review Rust code for design, safety and idiom issues against Microsoft's Pragmatic Rust Guidelines. Use when reviewing a Rust change or pull request, auditing a Rust module or crate, or checking Rust code before shipping.
+license: MIT. The guidelines are Microsoft's, see references/LICENSE-ms-guidelines.md
 context: fork
 agent: general-purpose
 allowed-tools: Read Bash(grep *) Bash(find *) Bash(cargo clippy *) Bash(cargo fmt *) Bash(wc *)

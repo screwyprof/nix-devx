@@ -8,7 +8,10 @@ skill under [`skills/`](../skills/), with a `SKILL.md`. They are plain files, so
 | [`rust-review`](../skills/rust-review/SKILL.md) | Reviews Rust against Microsoft's Pragmatic Rust Guidelines |
 | [`nix-review`](../skills/nix-review/SKILL.md) | Reviews flakes, modules and packages for real defects |
 
-`context`, `agent` and the `Bash(…)` patterns in the header are Claude Code's; another agent may ignore them.
+Two header fields, `context: fork` and `agent`, are not in that format. They are
+[Claude Code's](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent): the review runs in a subagent, so the
+guidelines do not fill your conversation. They only work at the top level, not under `metadata`. The format's strict
+validator (`skills-ref`) and uploads to claude.ai reject them, so remove those two lines there.
 
 ## Using one
 
@@ -26,5 +29,5 @@ project in its `CLAUDE.md`, which these skills read, and delete the project's ol
 ## Adding one
 
 Name the directory as the `name` in its header, and say in `description` when to use it: an agent chooses by that line
-alone. Leave project names and paths out. For text taken from elsewhere, check that its licence allows it, and keep the
+alone. Leave project names and paths out. Set `license`. For text taken from elsewhere, check that its licence allows it, and keep the
 notice. Then run `bats dev/tests/skills.bats`.
