@@ -71,3 +71,12 @@ field() {
     assert_output 1
   done <<< "$rules"
 }
+
+@test "a command that updates a skill's file writes to the file that is there" {
+  run grep -rhoP --include=SKILL.md 'curl .*-o \K\S+' "$SKILLS"
+  assert_success
+
+  for file in "${lines[@]}"; do
+    assert [ -f "$SKILLS/../../../$file" ]
+  done
+}
