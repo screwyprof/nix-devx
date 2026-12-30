@@ -67,6 +67,8 @@
           ((inputs.operator.lib.nativeProjectHomeConfig { project = "devbox"; }).extendModules {
             modules = [
               {
+                home.file.".claude/agents/reviewer.md".source = "${inputs.nix-devx}/agents/reviewer.md";
+                home.file.".claude/skills/audit".source = "${inputs.nix-devx}/skills/audit";
                 home.file.".claude/skills/nix-review".source = "${inputs.nix-devx}/skills/nix-review";
                 home.file.".claude/skills/rust-review".source = "${inputs.nix-devx}/skills/rust-review";
 

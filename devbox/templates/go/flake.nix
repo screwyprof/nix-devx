@@ -75,6 +75,9 @@
           (inputs.operator.homeConfigurations.devbox-cage.extendModules {
             modules = [
               {
+                home.file.".claude/agents/reviewer.md".source = "${inputs.nix-devx}/agents/reviewer.md";
+                home.file.".claude/skills/audit".source = "${inputs.nix-devx}/skills/audit";
+
                 editors.vscode.enable = true;
                 editors.vscode.extensions = config.editors.vscode.extensions;
                 editors.vscode.settings = config.editors.vscode.settings;

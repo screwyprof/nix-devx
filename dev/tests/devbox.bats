@@ -61,6 +61,7 @@ drv_path() {
 
 # session <template> -> a session flake made from it, in the current directory
 session() {
+  [ "$(uname)" = Linux ] || skip "a session flake is for Linux only"
   cd "$BATS_TEST_TMPDIR"
   nix flake init -t "path:$DEVBOX#$1"
 }
