@@ -9,10 +9,11 @@ skill under [`skills/`](../skills/), with a `SKILL.md`. They are plain files, so
 | [`nix-review`](../skills/nix-review/SKILL.md) | Reviews flakes, modules and packages for real defects |
 | [`audit`](../skills/audit/SKILL.md) | Audits a codebase, or what landed since the last audit; tracks findings |
 
-`argument-hint`, `context: fork` and `agent` are not in that format. They are
-[Claude Code's](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent): the review runs in a subagent, so the
-guidelines do not fill your conversation. They only work at the top level, not under `metadata`. The format's strict
-validator (`skills-ref`) and uploads to claude.ai reject them, so remove those lines there.
+`argument-hint`, `context: fork` and `agent` are not in that format but
+[Claude Code's](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent). The last two run the review in a
+subagent, so the guidelines do not fill your conversation; `argument-hint` only shows what to type after the skill's
+name. They only work at the top level, not under `metadata`. The format's strict validator (`skills-ref`) and uploads to
+claude.ai reject them, so remove those lines there.
 
 ## Using one
 
@@ -61,12 +62,13 @@ the home. Delete the project's copy to get the shared one.
 | File | What it holds | Who changes it |
 |---|---|---|
 | `agents/reviewer.md`, here | how to review, on any project | a pull request here |
-| `.claude/reviewer-project.md`, in the project | threat model, design rules, unit of review, limits of the machine | the project |
+| `.claude/reviewer-project.md`, in the project | threat model, design rules, machine limits | the project |
 | `.claude/reviewer-lessons.md`, in the project | dated notes on findings that were waived or corrected | the operator |
-| `~/.claude/agent-memory/reviewer/` | the reviewer's own notes, and the audit ledger | the reviewer |
+| `~/.claude/agent-memory/reviewer/` | the reviewer's notes and audit ledger, one file each per project | the reviewer |
 
-Both project files are optional. A useful `reviewer-project.md` answers: who could attack this and what do they control,
-what is already accepted, what is a change compared with, which gates can run here, and what must never be touched.
+Both project files are optional. The reviewer reads them from the base, so a change cannot excuse itself in them. A
+useful `reviewer-project.md` answers: who could attack this and what do they control, what is already accepted, what is a
+change compared with, which gates can run here, and what must never be touched.
 
 A lesson starts in the project. When it would have helped on another project too, it moves here, and the project's entry
 goes. Name the review that taught it in the pull request. Prefer sharpening a line to adding one.

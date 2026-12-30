@@ -40,6 +40,14 @@ header() {
   done
 }
 
+@test "an agent's memory has a scope that Claude Code knows" {
+  run grep -hE '^memory:' "$ROOT"/agents/*.md
+  assert_success
+  for line in "${lines[@]}"; do
+    assert_regex "$line" '^memory: (user|project|local)$'
+  done
+}
+
 @test "a shared agent or skill names no project" {
   projects=()
   for dir in "$ROOT"/devbox/*/; do

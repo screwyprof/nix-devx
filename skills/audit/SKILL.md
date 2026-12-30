@@ -15,8 +15,10 @@ unchanged.
 
 ## 1. Pick up where the last audit stopped
 
-1. Find the ledger of the last audit in your memory: the revision it covered, and every finding with its ID and status.
-   No ledger means this is the first audit.
+1. Find this project's ledger: `~/.claude/agent-memory/reviewer/audit-<owner>-<repository>.md`, whether or not you are
+   the reviewer. Without a remote, use the directory's name. It holds the repository, the revision the last audit
+   covered, and every finding with its ID and status. No such file means this is the first audit. A ledger of another
+   repository is not yours: don't take findings from it, and leave it alone.
 2. Fetch, and move your own checkout to the current main branch. Write down the revision you audit.
 3. Read the docs again, and the commit history since the last revision: what changed and why.
 4. Read the issues closed since then, and why, and the open or parked ones, and why. With the recorded decisions they
@@ -75,4 +77,5 @@ Write the full report to a file, and answer with a summary:
 3. **Fix now**, and **accept on purpose** with the reason, so it is not argued again.
 4. What you did not cover, and why. An audit that seems complete and isn't is worse than a narrow one that says so.
 
-Then update the ledger: the revision, every ID with its status, and what made this round wrong or slow.
+Then update this project's ledger, and no other: the repository, the revision, every ID with its status, and what made
+this round wrong or slow.
