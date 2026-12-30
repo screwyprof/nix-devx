@@ -11,7 +11,8 @@ A review sees one change against the bar of that change. An audit sees what only
 not decide what gets merged, and it changes nothing in the project.
 
 If the `reviewer` agent is installed and you are not it, follow its rules on evidence and on leaving the project
-unchanged.
+unchanged. Either way, first read `.claude/reviewer-project.md` and `.claude/reviewer-lessons.md`, if the project has
+them: its threat model, its limits, and what was waived.
 
 ## 1. Pick up where the last audit stopped
 

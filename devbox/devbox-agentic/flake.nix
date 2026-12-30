@@ -70,6 +70,7 @@
             # Each language brings its tools and its VS Code extensions and settings.
             languages.nix.enable = true;
             ai.claude.enable = true;
+            ai.skills.rust-review.enable = true; # it works on devbox's code, whose own flake brings the Rust tools
 
             devShells.default = pkgs.mkShell {
               inputsFrom = [
