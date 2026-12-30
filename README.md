@@ -64,7 +64,8 @@ nix develop "github:screwyprof/nix-devx?dir=shells/go" --no-write-lock-file
 | `ai-bmad-method` | BMad Method framework |
 
 For home-manager: `homeModules.editors-vscode` places VS Code extensions and settings in a home opened through
-Remote-SSH ([details](docs/modules.md#editors-vscode)).
+Remote-SSH ([details](docs/modules.md#editors-vscode)), and `homeModules.ai` installs shared skills and agents for
+Claude Code ([details](docs/skills.md#using-one)).
 
 ## Documentation
 
