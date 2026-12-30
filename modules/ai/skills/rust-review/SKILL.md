@@ -88,7 +88,7 @@ MEDIUM (idiom/style), LOW (nit).
 Do this in the `nix-devx` repository, never in an installed copy, which is read-only:
 
 ```bash
-curl -fL -o skills/rust-review/references/ms-guidelines.txt \
+curl -fL -o modules/ai/skills/rust-review/references/ms-guidelines.txt \
   https://microsoft.github.io/rust-guidelines/agents/all.txt
 ```
 
