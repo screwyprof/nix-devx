@@ -44,6 +44,10 @@ ai = { inherit (config.ai) skills agents; };   # what the flake chose; `config` 
 ai.skills.audit.enable = true;                 # or by hand, with no flake module at all
 ```
 
+When a home imports this module from two versions of this flake, the first one wins, with its list of skills. If that is
+the older one, a project that passes on its choice fails on a newer skill: `The option … does not exist`, even with that
+skill off. So import the module either in the operator's home or in the projects, or keep both on one version.
+
 Without Nix, copy the skill's directory into `~/.claude/skills`, or into a project's `.claude/skills`.
 
 In Claude Code a skill in the home **replaces** a project's skill with the same name. Keep what is particular to a

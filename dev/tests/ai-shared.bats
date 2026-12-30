@@ -11,7 +11,8 @@ setup() {
   ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
 }
 
-# chosen <perSystem config> -> the JSON of the skills and agents that a flake with this config chooses
+# chosen <perSystem config> [<flake module>] -> the JSON of the skills and agents that a flake with this config chooses.
+# languages-nix is not imported unless named, so that a language can be absent.
 chosen() {
   nix eval --json --impure --expr "
     let
@@ -19,7 +20,7 @@ chosen() {
       system = builtins.currentSystem;
       out = f.inputs.flake-parts.lib.mkFlake { inputs = f.inputs // { self = f; }; } {
         systems = [ system ];
-        imports = with f.flakeModules; [ ai-claude languages-go languages-rust ];
+        imports = with f.flakeModules; [ ai-claude languages-go languages-rust ${2:-} ];
         perSystem = { config, ... }: {
           legacyPackages.chosen = let on = f.inputs.nixpkgs.lib.filterAttrs (_: x: x.enable); in {
             skills = builtins.attrNames (on config.ai.skills);
@@ -52,6 +53,13 @@ home_files() {
   run --separate-stderr chosen 'ai.claude.enable = true; languages.rust.enable = true;'
   assert_success
   assert_output '{"agents":["reviewer"],"skills":["audit","rust-review"]}'
+}
+
+@test "several languages bring all their skills" {
+  run --separate-stderr chosen 'ai.claude.enable = true; languages.nix.enable = true; languages.rust.enable = true;' \
+    languages-nix
+  assert_success
+  assert_output '{"agents":["reviewer"],"skills":["audit","nix-review","rust-review"]}'
 }
 
 @test "a language that is off, absent or without a skill brings none" {
