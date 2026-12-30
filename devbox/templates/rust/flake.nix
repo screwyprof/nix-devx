@@ -75,8 +75,8 @@
           (inputs.operator.homeConfigurations.devbox-cage.extendModules {
             modules = [
               {
-                home.file.".claude/skills/nix-review".source = "${inputs.nix-devx}/skills/nix-review";
-                home.file.".claude/skills/rust-review".source = "${inputs.nix-devx}/skills/rust-review";
+                imports = [ inputs.nix-devx.homeModules.ai ];
+                ai = { inherit (config.ai) skills agents; };
 
                 editors.vscode.enable = true;
                 editors.vscode.extensions = config.editors.vscode.extensions;

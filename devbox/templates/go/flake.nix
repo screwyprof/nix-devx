@@ -75,6 +75,9 @@
           (inputs.operator.homeConfigurations.devbox-cage.extendModules {
             modules = [
               {
+                imports = [ inputs.nix-devx.homeModules.ai ];
+                ai = { inherit (config.ai) skills agents; };
+
                 editors.vscode.enable = true;
                 editors.vscode.extensions = config.editors.vscode.extensions;
                 editors.vscode.settings = config.editors.vscode.settings;

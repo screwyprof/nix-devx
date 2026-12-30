@@ -59,8 +59,8 @@ into a read-only bind, so updating it is a node-side act.
 All session flakes share one lock, so that every project gets the same tool versions, and a test enforces it. To
 update, run `nix flake update` in one of them and copy its `flake.lock` to the others.
 
-`devbox`, `testy-eventstorming`, `templates/rust` and `templates/nix` also install [agent skills](../docs/skills.md) from
-this repo.
+Every flake that enables Claude also installs the [shared skills and the reviewer agent](../docs/skills.md), by the
+languages it enables. To leave one out, set for example `ai.skills.audit.enable = false;` next to `ai.claude.enable`.
 
 | flake | what uses it, or what it is |
 |---|---|
