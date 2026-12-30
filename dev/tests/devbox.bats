@@ -44,15 +44,18 @@ drv_path() {
   done
 }
 
-# Nothing else notices a missing skill: the home evaluates, builds, and gets a dangling link. Looked up in the nix-devx
+# Nothing else notices a missing one: the home evaluates, builds, and gets a dangling link. Looked up in the nix-devx
 # the lock names, not in this tree. Any lock will do, they are all the same.
-@test "every skill a session flake installs is in the locked nix-devx" {
+@test "every skill and agent a session flake installs is in the locked nix-devx" {
   locked="$(nix eval --impure --raw --expr "(builtins.getFlake \"path:$DEVBOX/devbox\").inputs.nix-devx.outPath")"
   assert [ -d "$locked" ]
-  run grep -rhoP --include=flake.nix '\$\{inputs\.nix-devx\}/\Kskills/[^"]+' "$DEVBOX"
+  run grep -rhoP --include=flake.nix '\$\{inputs\.nix-devx\}/\K(skills|agents)/[^"]+' "$DEVBOX"
   assert_success
-  for skill in "${lines[@]}"; do
-    assert [ -f "$locked/$skill/SKILL.md" ]
+  for path in "${lines[@]}"; do
+    case "$path" in
+      skills/*) assert [ -f "$locked/$path/SKILL.md" ] ;;
+      agents/*) assert [ -f "$locked/$path" ] ;;
+    esac
   done
 }
 

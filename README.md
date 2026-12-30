@@ -72,7 +72,7 @@ Remote-SSH ([details](docs/modules.md#editors-vscode)).
 - **[VS Code catalog](docs/vscode-catalog.md)** - The vetted extensions, and how to add or update one
 - **[VS Code version](docs/vscode-release.md)** - The pinned app and its server, and how to check and move them
 - **[Claude Code version](docs/claude-release.md)** - The pinned version, and how to check and move it
-- **[Agent skills](docs/skills.md)** - Shared skills for coding agents: Rust and Nix review
+- **[Agent skills and agents](docs/skills.md)** - Shared by coding agents: a reviewer, audits, Rust and Nix review
 - **[Templates](docs/templates.md)** - Available templates
 - **[Dev Shells](docs/shells.md)** - Ad-hoc dev environments
 
