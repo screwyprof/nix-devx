@@ -100,6 +100,12 @@ in
     ];
   };
 
+  # The shared skills and agents in a home: `ai.skills.<name>.enable` and `ai.agents.<name>.enable`.
+  flake.homeModules.ai = {
+    key = "nix-devx#homeModules.ai";
+    imports = [ ./ai/_home.nix ];
+  };
+
   flake.templates = {
     go = {
       path = ./../templates/go;
