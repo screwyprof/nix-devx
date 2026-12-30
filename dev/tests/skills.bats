@@ -1,13 +1,13 @@
 #!/usr/bin/env bats
 #
-# The shared agent skills under skills/. The format: https://agentskills.io/specification
+# The shared agent skills under modules/ai/skills/. The format: https://agentskills.io/specification
 
 bats_require_minimum_version 1.5.0
 
 setup() {
   bats_load_library bats-support
   bats_load_library bats-assert
-  SKILLS="$(cd "$BATS_TEST_DIRNAME/../../skills" && pwd)"
+  SKILLS="$(cd "$BATS_TEST_DIRNAME/../../modules/ai/skills" && pwd)"
 }
 
 # field <skill> <key> -> the value of a one-line field in the skill's header

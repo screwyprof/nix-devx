@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 #
-# The shared agents under agents/. The format: https://code.claude.com/docs/en/sub-agents
+# The shared agents under modules/ai/agents/. The format: https://code.claude.com/docs/en/sub-agents
 
 bats_require_minimum_version 1.5.0
 
@@ -16,7 +16,7 @@ header() {
 }
 
 @test "every agent is named after its file and says when to use it" {
-  files=("$ROOT"/agents/*.md)
+  files=("$ROOT"/modules/ai/agents/*.md)
   assert [ -f "${files[0]}" ]
 
   for file in "${files[@]}"; do
@@ -31,7 +31,7 @@ header() {
   known='name|description|tools|disallowedTools|model|permissionMode|maxTurns|autoCompactWindow|skills|mcpServers'
   known+='|hooks|memory|background|omitClaudeMd|effort|isolation|color|initialPrompt|experimental'
 
-  for file in "$ROOT"/agents/*.md; do
+  for file in "$ROOT"/modules/ai/agents/*.md; do
     run awk 'NR > 1 && $0 == "---" { exit } NR > 1 && /^[^ #-]/ { sub(/:.*/, ""); print }' "$file"
     assert_line name
     for field in "${lines[@]}"; do
@@ -41,7 +41,7 @@ header() {
 }
 
 @test "an agent's memory has a scope that Claude Code knows" {
-  run grep -hE '^memory:' "$ROOT"/agents/*.md
+  run grep -hE '^memory:' "$ROOT"/modules/ai/agents/*.md
   assert_success
   for line in "${lines[@]}"; do
     assert_regex "$line" '^memory: (user|project|local)$'
@@ -55,5 +55,5 @@ header() {
   done
   assert_regex "${projects[*]}" 'devbox'
 
-  run -1 grep -rnwiF "${projects[@]/#/-e}" "$ROOT/agents" "$ROOT/skills" --include='*.md'
+  run -1 grep -rnwiF "${projects[@]/#/-e}" "$ROOT/modules/ai/agents" "$ROOT/modules/ai/skills" --include='*.md'
 }

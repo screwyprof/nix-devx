@@ -11,6 +11,13 @@ let
     ;
 
   mkClaude = import ./_mk-claude.nix { inherit nixpkgs-claude; };
+  shared = import ./_shared.nix { inherit lib; };
+
+  # The skills a language brings. Here and not in the language modules, for the reason in ../editors/_vscode.nix.
+  languageOf = {
+    rust-review = "rust";
+    nix-review = "nix";
+  };
 
   # The settings go through shellHook, not mkShell's `env`: consumers compose this shell with `inputsFrom`,
   # which merges `shellHook` but drops `env`. The token is NOT here — only the wrapper loads it.
@@ -64,8 +71,19 @@ in
           inherit pkgs skipPermissions;
           inherit (cfg) package tokenFile;
         };
+
+      wanted = name: !(languageOf ? ${name}) || config.languages.${languageOf.${name}}.enable or false;
+
+      choice = shared.options {
+        skill = name: cfg.enable && wanted name;
+        agent = _: cfg.enable;
+      };
     in
     {
+      # Not under `ai.claude`: the choice, and the format of a skill, are not Claude's. A choice does nothing until a home
+      # takes it, see ./_home.nix.
+      options.ai = { inherit (choice) skills agents; };
+
       options.ai.claude = {
         enable = mkEnableOption "Claude Code integration";
 
