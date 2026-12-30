@@ -44,18 +44,15 @@ drv_path() {
   done
 }
 
-# Nothing else notices a missing one: the home evaluates, builds, and gets a dangling link. Looked up in the nix-devx
-# the lock names, not in this tree. Any lock will do, they are all the same.
-@test "every skill and agent a session flake installs is in the locked nix-devx" {
-  locked="$(nix eval --impure --raw --expr "(builtins.getFlake \"path:$DEVBOX/devbox\").inputs.nix-devx.outPath")"
-  assert [ -d "$locked" ]
-  run grep -rhoP --include=flake.nix '\$\{inputs\.nix-devx\}/\K(skills|agents)/[^"]+' "$DEVBOX"
+# Without these lines the choice does nothing, and nothing says so.
+@test "every session flake with Claude installs the shared skills and agents" {
+  run grep -rl --include=flake.nix 'ai\.claude\.enable = true;' "$DEVBOX"
   assert_success
-  for path in "${lines[@]}"; do
-    case "$path" in
-      skills/*) assert [ -f "$locked/$path/SKILL.md" ] ;;
-      agents/*) assert [ -f "$locked/$path" ] ;;
-    esac
+
+  for flake in "${lines[@]}"; do
+    run cat "$flake"
+    assert_line --regexp '^ *imports = \[ inputs\.nix-devx\.homeModules\.ai \];$'
+    assert_line --regexp '^ *ai = \{ inherit \(config\.ai\) skills agents; \};$'
   done
 }
 

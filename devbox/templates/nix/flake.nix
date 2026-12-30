@@ -72,9 +72,8 @@
           (inputs.operator.homeConfigurations.devbox-cage.extendModules {
             modules = [
               {
-                home.file.".claude/agents/reviewer.md".source = "${inputs.nix-devx}/agents/reviewer.md";
-                home.file.".claude/skills/audit".source = "${inputs.nix-devx}/skills/audit";
-                home.file.".claude/skills/nix-review".source = "${inputs.nix-devx}/skills/nix-review";
+                imports = [ inputs.nix-devx.homeModules.ai ];
+                ai = { inherit (config.ai) skills agents; };
 
                 editors.vscode.enable = true;
                 editors.vscode.extensions = config.editors.vscode.extensions;
