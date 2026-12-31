@@ -11,7 +11,6 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-filter.url = "github:numtide/nix-filter";
     nix-devx = {
       url = "github:screwyprof/nix-devx";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -36,19 +35,6 @@
           {
             languages.nix.enable = true;
             languages.nix.hooks = true;
-
-            pre-commit.settings.src = inputs.nix-filter.lib.filter {
-              root = ./.;
-              include = [
-                (inputs.nix-filter.lib.matchExt "nix")
-                "flake.lock"
-              ];
-              exclude = [
-                ".direnv"
-                ".git"
-                "result"
-              ];
-            };
 
             devShells.default = pkgs.mkShellNoCC {
               inputsFrom = [

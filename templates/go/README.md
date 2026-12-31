@@ -13,7 +13,6 @@ nix flake init -t github:screwyprof/nix-devx#go
 - Go toolchain (go, gopls, delve, gotools)
 - Linting (golangci-lint, gofumpt, golines, gci)
 - Pre-commit hooks for Go
-- Per-project GOBIN isolation
 
 ## After Init
 

@@ -28,13 +28,20 @@ teardown() {
 }
 
 # A project made from the template, using THIS tree's nix-devx. The template itself points at GitHub, which would
-# test what is already published.
+# test what is already published. Its other inputs are the ones locked in dev/: finding the newest takes GitHub's API,
+# which allows 60 requests an hour. An input that dev/ lacks still does, so lock it there too.
 init_template() {
   cd "$TEST_DIR"
   nix flake init -t "$FLAKE_ROOT#$1"
   sed -i.orig "s|github:screwyprof/nix-devx|git+file://$FLAKE_ROOT|" flake.nix
   grep -q "git+file://$FLAKE_ROOT" flake.nix
-  nix flake lock --allow-dirty-locks
+  local locked=()
+  while read -r name url; do
+    locked+=(--override-input "$name" "$url")
+  done < <(jq -r '.nodes as $n | $n.root.inputs | to_entries[]
+    | "\(.key) \($n[.value].locked | "github:\(.owner)/\(.repo)/\(.rev)")"' "$FLAKE_ROOT/dev/flake.lock")
+  assert [ "${#locked[@]}" -gt 0 ]
+  nix flake lock --allow-dirty-locks "${locked[@]}"
 }
 
 @test "go initializes successfully" {
@@ -116,6 +123,64 @@ assert_commit_refused_by() {
   printf 'x: {a=1;}\n' > bad.nix
 
   assert_commit_refused_by nixfmt
+}
+
+# The hook as git would run it from an editor: outside the dev shell, with nothing but git on PATH.
+@test "the rust hooks bring their own tools" {
+  init_template_repo rust
+  mkdir src
+  printf '[package]\nname = "x"\nversion = "0.1.0"\nedition = "2024"\n' > Cargo.toml
+  printf 'fn main() {}\n' > src/main.rs
+  printf 'fn main() {}\n' > build.rs # needs a linker, also for clippy
+  only="$TEST_DIR/bin"
+  mkdir "$only"
+  ln -s "$(command -v git)" "$only"
+  hooks="$(grep -oE '/nix/store/[^"]+-(cargo-fmt|clippy)-hook' .pre-commit-config.yaml)"
+  assert_equal "$(wc -l <<< "$hooks")" 2
+
+  for hook in $hooks; do
+    run env -i HOME="$TEST_DIR" PATH="$only" "$hook"
+    assert_success
+  done
+
+  printf 'fn  main( ) {  }\n' > src/main.rs
+  run env -i HOME="$TEST_DIR" PATH="$only" "$(grep cargo-fmt <<< "$hooks")"
+  assert_failure
+  assert_output --partial 'Diff in'
+}
+
+# The sandbox of `nix flake check` has no network, so nothing there may need the project's dependencies.
+@test "a go project with a dependency passes nix flake check" {
+  init_template_repo go
+  printf 'module example.invalid/x\n\ngo 1.26\n\nrequire github.com/google/uuid v1.6.0\n' > go.mod
+  printf 'package main\n\nimport "github.com/google/uuid"\n\nfunc main() { println(uuid.NewString()) }\n' > main.go
+  printf 'github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n' > go.sum
+  printf 'github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=\n' >> go.sum
+  git add -A
+
+  run nix flake check
+  assert_success
+}
+
+@test "a rust project with a dependency passes nix flake check" {
+  init_template_repo rust
+  mkdir src
+  printf '[package]\nname = "x"\nversion = "0.1.0"\nedition = "2024"\n\n[dependencies]\nitoa = "1"\n' > Cargo.toml
+  printf 'fn main() {}\n' > src/main.rs
+  git add -A
+
+  run nix flake check
+  assert_success
+}
+
+@test "nix flake check refuses a nix project that its hooks refuse" {
+  init_template_repo nix
+  printf 'x: {a=1;}\n' > bad.nix
+  git add -A
+
+  run nix flake check
+  assert_failure
+  assert_output --partial nixfmt
 }
 
 @test "claude initializes successfully" {

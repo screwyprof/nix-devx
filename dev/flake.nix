@@ -14,8 +14,6 @@
       url = "github:natsukium/mcp-servers-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    nix-filter.url = "github:numtide/nix-filter";
   };
 
   outputs = _: {

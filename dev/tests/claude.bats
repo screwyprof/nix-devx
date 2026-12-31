@@ -41,6 +41,24 @@ mk_claude() {
   assert_output "token=rotated telemetry=1 args=hi"
 }
 
+@test "mkClaude refuses a token file that would end up in the store" {
+  run mk_claude "tokenFile = $TOKEN_FILE;"
+  assert_failure
+  assert_output --partial 'would copy the token into the store'
+
+  run mk_claude "tokenFile = \"\${$TOKEN_FILE}\";"
+  assert_failure
+  assert_output --partial 'would copy the token into the store'
+}
+
+# agenix names its directory on macOS with such a command.
+@test "mkClaude takes a token file whose path a program from the store prints" {
+  claude="$(mk_claude "tokenFile = \"\$(\${pkgs.coreutils}/bin/echo $TOKEN_FILE)\";")/bin/claude"
+
+  run "$claude" hi
+  assert_output "token=from-file telemetry=1 args=hi"
+}
+
 @test "mkClaude prefers a token already in the environment" {
   claude="$(mk_claude "tokenFile = \"$TOKEN_FILE\";")/bin/claude"
 

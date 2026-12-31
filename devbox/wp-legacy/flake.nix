@@ -84,8 +84,14 @@
                 # vanished on the next cage restart, and was nowhere near the project.
                 VENV_ROOT=''${VENV_ROOT:-/workspace}
                 if [ -d "$VENV_ROOT" ] && [ -w "$VENV_ROOT" ]; then
-                  if [ ! -d "$VENV_ROOT/.venv" ]; then
-                    echo "creating $VENV_ROOT/.venv (first run)"
+                  # The venv outlives the store path of its Python. Only a dead one is made again, which keeps the
+                  # installed packages; after a new minor version they have to be installed again.
+                  if ! "$VENV_ROOT/.venv/bin/python3" -c "" 2>/dev/null; then
+                    echo "creating $VENV_ROOT/.venv"
+                    # venv keeps a link that is already there, also a dead one.
+                    if [ -d "$VENV_ROOT/.venv/bin" ]; then
+                      find "$VENV_ROOT/.venv/bin" -name 'python*' -xtype l -delete
+                    fi
                     python3 -m venv "$VENV_ROOT/.venv"
                   fi
                   # shellcheck disable=SC1091

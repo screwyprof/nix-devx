@@ -9,7 +9,8 @@
       inherit (pkgs.stdenv.hostPlatform) system;
       config.allowUnfree = true;
     }).claude-code,
-  # Read when `claude` STARTS. A string, never a nix path: a path would copy the token into the store.
+  # Read when `claude` STARTS. A string, never a nix path, nor "${./token}": either copies the token into
+  # the store.
   # Shell-expanded, so `$HOME/…` works. A token already in the environment (devbox, a container) wins.
   tokenFile ? null,
   skipPermissions ? false,
@@ -17,9 +18,9 @@
 let
   inherit (pkgs) lib;
 in
-assert lib.assertMsg (
-  tokenFile == null || builtins.isString tokenFile
-) "mkClaude: tokenFile must be a string; a nix path would copy the token into the store";
+assert lib.assertMsg
+  (tokenFile == null || (builtins.isString tokenFile && !lib.hasPrefix builtins.storeDir tokenFile))
+  "mkClaude: tokenFile must be a string outside the store; a nix path would copy the token into the store";
 pkgs.writeShellApplication {
   name = "claude";
   text = ''

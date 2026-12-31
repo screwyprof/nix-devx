@@ -22,7 +22,6 @@ buildNpmPackage rec {
   nodejs = nodejs_22;
 
   dontNpmBuild = true;
-  npmPrune = false;
 
   nativeBuildInputs = [ makeWrapper ];
 
