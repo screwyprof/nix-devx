@@ -49,7 +49,8 @@ includes it through `inputsFrom`.
 
 **Formatters:** gofumpt, and those that `formatters` in your `.golangci.yml` turns on. Other Go modules
 inside `srcDir` are formatted too. `nix fmt` applies no lint fixes: linting needs the project's dependencies, which
-`nix flake check` cannot download. The hooks lint on commit, or run `golangci-lint run --fix`.
+`nix flake check` cannot download. The hooks lint on commit; to apply fixes, run
+`golangci-lint run --fix` yourself.
 
 ---
 
