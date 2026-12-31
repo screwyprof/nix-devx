@@ -52,20 +52,20 @@ home_files() {
 @test "an enabled language brings its skills, beside those every project gets" {
   run --separate-stderr chosen 'ai.claude.enable = true; languages.rust.enable = true;'
   assert_success
-  assert_output '{"agents":["reviewer"],"skills":["audit","rust-review"]}'
+  assert_output '{"agents":["reviewer"],"skills":["audit","glazkov","rust-review","writing-docs"]}'
 }
 
 @test "several languages bring all their skills" {
   run --separate-stderr chosen 'ai.claude.enable = true; languages.nix.enable = true; languages.rust.enable = true;' \
     languages-nix
   assert_success
-  assert_output '{"agents":["reviewer"],"skills":["audit","nix-review","rust-review"]}'
+  assert_output '{"agents":["reviewer"],"skills":["audit","glazkov","nix-review","rust-review","writing-docs"]}'
 }
 
 @test "a language that is off, absent or without a skill brings none" {
   run --separate-stderr chosen 'ai.claude.enable = true; languages.go.enable = true;'
   assert_success
-  assert_output '{"agents":["reviewer"],"skills":["audit"]}'
+  assert_output '{"agents":["reviewer"],"skills":["audit","glazkov","writing-docs"]}'
 }
 
 @test "without Claude there are no skills or agents" {
@@ -78,7 +78,7 @@ home_files() {
   run --separate-stderr chosen 'languages.rust.enable = true;
     ai = { claude.enable = true; skills.nix-review.enable = true; skills.audit.enable = false; };'
   assert_success
-  assert_output '{"agents":["reviewer"],"skills":["nix-review","rust-review"]}'
+  assert_output '{"agents":["reviewer"],"skills":["glazkov","nix-review","rust-review","writing-docs"]}'
 }
 
 @test "every shared skill and agent is an option, and a wrong name is refused" {
