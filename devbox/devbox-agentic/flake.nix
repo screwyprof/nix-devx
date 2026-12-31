@@ -165,8 +165,9 @@
                 printf '{"hasCompletedOnboarding":true}\n' >"$claude_json"
               fi
 
-              # Pinned: this process holds the tokens, so a new release must not start by itself. 1.17.0 and
-              # later need Node 24, so raise the version and `nodejs_22` together.
+              # Pinned: this process holds the tokens, so a new release must not start by itself. The pin does not cover
+              # its dependencies: a fresh npx cache may get newer ones. 1.17.0 and later need Node 24, so raise the
+              # version and `nodejs_22` together.
               exec npx --yes @openhands/agent-canvas@1.16.0 --public
             '';
           in

@@ -25,7 +25,6 @@ nix flake init -t github:screwyprof/nix-devx#go
 - Go toolchain (go, gopls, delve, gotools)
 - Linting (golangci-lint, gofumpt, golines, gci)
 - Pre-commit hooks for Go
-- Per-project GOBIN isolation
 
 ---
 
@@ -42,7 +41,6 @@ nix flake init -t github:screwyprof/nix-devx#rust
 - Cargo extensions (bacon, cargo-edit, cargo-audit, cargo-nextest, cargo-watch)
 - Code coverage tools
 - Pre-commit hooks for Rust
-- Per-project CARGO_HOME isolation
 
 ---
 

@@ -73,12 +73,16 @@ in
   # that state cannot arise.
   flake.lib.vscodeServerExtensions =
     { pkgs, exts }:
+    let
+      # Two modules may bring the same one; the manifest must list it once.
+      unique = pkgs.lib.unique exts;
+    in
     pkgs.buildEnv {
       name = "vscode-server-extensions";
-      paths = exts ++ [
+      paths = unique ++ [
         (pkgs.writeTextFile {
           name = "vscode-server-extensions-json";
-          text = pkgs.vscode-utils.toExtensionJson exts;
+          text = pkgs.vscode-utils.toExtensionJson unique;
           destination = "/share/vscode/extensions/extensions.json";
         })
       ];

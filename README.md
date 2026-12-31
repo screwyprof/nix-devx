@@ -85,7 +85,7 @@ To work on nix-devx itself:
 nix develop
 ```
 
-This project uses the [partitions pattern](https://flake.parts/partitions) from flake-parts to separate development dependencies from the hub. The `dev/` directory contains extra inputs (git-hooks, mcp-servers-nix, nix-filter) that are only loaded when devShells or checks are accessed.
+This project uses the [partitions pattern](https://flake.parts/partitions) from flake-parts to separate development dependencies from the hub. The `dev/` directory contains extra inputs (git-hooks, mcp-servers-nix) that are only loaded when devShells or checks are accessed.
 
 ### Dependency direction
 

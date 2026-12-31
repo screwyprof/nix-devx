@@ -81,6 +81,22 @@ build_dir() {
   assert_success
 }
 
+@test "an extension that two modules add is listed once" {
+  run --separate-stderr nix build --no-link --print-out-paths --impure --expr "
+    let
+      f = builtins.getFlake \"git+file://$FLAKE_ROOT\";
+      pkgs = import f.inputs.nixpkgs { system = builtins.currentSystem; config.allowUnfree = true; };
+      inherit (f.lib.vscodeExtensionsFor pkgs) nix;
+    in f.lib.vscodeServerExtensions { inherit pkgs; exts = nix ++ nix; }
+  "
+  assert_success
+
+  run jq -r '.[].identifier.id' "$output/share/vscode/extensions/extensions.json"
+  assert_success
+  assert [ "${#lines[@]}" -gt 0 ]
+  assert_equal "$(sort <<< "$output" | uniq -d)" ""
+}
+
 # The home-manager module, with the home config in $1; prints the JSON of `home.file`. home-manager itself is not an
 # input here, so its one option used is declared by hand.
 home_files() {

@@ -23,7 +23,9 @@ nix-devx provides flake-parts modules for development environments.
 ## Language Modules
 
 `hooks` needs `git-hooks.nix`'s flake module, and `config.pre-commit.devShell` in your shell's `inputsFrom`. Without the
-second, the hooks run in `nix flake check` but not on commit. Ignore `.pre-commit-config.yaml` in git: it is generated.
+second, the hooks run in `nix flake check` but not on commit. That check has no network, so golangci-lint and clippy
+fail there once the project has a dependency that is not vendored: set `pre-commit.check.enable = false`, and the hooks
+run on commit only. Ignore `.pre-commit-config.yaml` in git: it is generated.
 The templates do all of this.
 
 ### languages-go
@@ -34,7 +36,6 @@ The templates do all of this.
 | `package` | package | `pkgs.go` | Go toolchain; every tool below is built with it (e.g. `pkgs.go_1_26`) |
 | `hooks` | bool | false | Enable pre-commit hooks |
 | `formatters` | bool | false | Enable treefmt formatters (needs `treefmt-nix`'s flake module) |
-| `gobin` | nullOr str | null | GOBIN directory (null for per-project) |
 | `gopath` | str | `$XDG_DATA_HOME/go` | GOPATH for module cache |
 
 **Provides:** `languages.go.devShell`
@@ -44,7 +45,7 @@ The templates do all of this.
 Delve needs C built without optimization, so this shell turns off C hardening. That also applies to any shell that
 includes it through `inputsFrom`.
 
-**Hooks:** golangci-lint
+**Hooks:** gofumpt, golangci-lint
 
 ---
 
@@ -55,14 +56,14 @@ includes it through `inputsFrom`.
 | `enable` | bool | false | Enable Rust tooling |
 | `hooks` | bool | false | Enable pre-commit hooks |
 | `formatters` | bool | false | Enable treefmt formatters (needs `treefmt-nix`'s flake module) |
-| `cargoHome` | nullOr str | null | CARGO_HOME (null for per-project) |
+| `cargoHome` | str | `$XDG_DATA_HOME/cargo` | CARGO_HOME, unless it is already set |
 | `toolchain` | nullOr package | null | Custom toolchain |
 
 **Provides:** `languages.rust.devShell`
 
 **Tools:** rustc, cargo, bacon, cargo-edit, cargo-audit, cargo-nextest, cargo-watch, lcov
 
-**Hooks:** rustfmt, cargo-check, clippy
+**Hooks:** cargo fmt, clippy
 
 ---
 

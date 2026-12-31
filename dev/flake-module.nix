@@ -22,8 +22,6 @@
     inputs.mcp-servers-nix.flakeModule
   ];
 
-  systems = lib.systems.flakeExposed;
-
   perSystem =
     {
       config,
@@ -40,20 +38,6 @@
         haskell.enable = true;
         scala.enable = true;
         ocaml.enable = true;
-      };
-
-      # Configure nix-filter for this project
-      pre-commit.settings.src = inputs.nix-filter.lib.filter {
-        root = ./..;
-        include = [
-          (inputs.nix-filter.lib.matchExt "nix")
-          "flake.lock"
-        ];
-        exclude = [
-          ".direnv"
-          ".git"
-          "result"
-        ];
       };
 
       # nix-config imports nix-devx, so the reverse would be a cycle. A lock makes this transitive; templates

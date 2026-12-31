@@ -177,7 +177,8 @@
                     # command-line input arguments". It is a `config.sh` option, recorded as
                     # `disableUpdate` in `.runner` at registration.
                     ExecStart = "${runner}/bin/Runner.Listener run --startuptype service";
-                    WorkingDirectory = runnerRoot;
+                    # `-`: systemd enters it before every command, also before the `mkdir` above.
+                    WorkingDirectory = "-${runnerRoot}";
                     Restart = "always";
                     RestartSec = "5s";
                   };

@@ -23,12 +23,19 @@ in
       hasTreefmt = options ? treefmt;
       hasPreCommit = options ? pre-commit;
 
-      cargoBin =
-        if cfg.toolchain != null then "${cfg.toolchain}/bin/cargo" else "${pkgs.cargo}/bin/cargo";
-
-      # cargo finds subcommands (fmt, clippy) via PATH, not via the cargo binary path.
-      # Export the toolchain bin dir so cargo-fmt and cargo-clippy are resolvable.
-      toolchainBin = if cfg.toolchain != null then "${cfg.toolchain}/bin" else "${pkgs.cargo}/bin";
+      # What the hooks need on PATH, where cargo looks for its subcommands. Every tool: a commit made outside the dev
+      # shell has none of them.
+      hookPath = lib.makeBinPath (
+        if cfg.toolchain != null then
+          [ cfg.toolchain ]
+        else
+          [
+            pkgs.cargo
+            pkgs.rustc
+            pkgs.rustfmt
+            pkgs.clippy
+          ]
+      );
 
       # The LLVM that rustc itself uses: coverage data is only readable by the matching version.
       llvmBin = "${lib.getBin pkgs.rustc.llvmPackages.llvm}/bin";
@@ -189,10 +196,10 @@ in
               name = "cargo fmt";
               entry = toString (
                 pkgs.writeShellScript "cargo-fmt-hook" ''
-                  export PATH="${toolchainBin}:$PATH"
+                  export PATH="${hookPath}:$PATH"
                   ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
                   cd "$ROOT/${cfg.srcDir}"
-                  exec ${cargoBin} fmt --check
+                  exec cargo fmt --check
                 ''
               );
               language = "system";
@@ -204,10 +211,11 @@ in
               name = "clippy";
               entry = toString (
                 pkgs.writeShellScript "clippy-hook" ''
-                  export PATH="${toolchainBin}:$PATH"
+                  # Build scripts need a linker. Last, so that a project's own wins.
+                  export PATH="${hookPath}:$PATH:${pkgs.stdenv.cc}/bin"
                   ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
                   cd "$ROOT/${cfg.srcDir}"
-                  exec ${cargoBin} clippy -- -D warnings
+                  exec cargo clippy -- -D warnings
                 ''
               );
               language = "system";

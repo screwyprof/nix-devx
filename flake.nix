@@ -16,26 +16,28 @@
 
   outputs =
     inputs@{ flake-parts, ... }:
-    flake-parts.lib.mkFlake { inherit inputs; } (
-      { lib, ... }:
-      {
-        imports = [
-          inputs.flake-parts.flakeModules.partitions
-          (inputs.import-tree ./modules)
-        ];
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [
+        inputs.flake-parts.flakeModules.partitions
+        (inputs.import-tree ./modules)
+      ];
 
-        systems = lib.systems.flakeExposed;
+      # For this repository's own shells, checks and packages. The modules take the systems of whoever imports them.
+      systems = [
+        "aarch64-darwin"
+        "aarch64-linux"
+        "x86_64-linux"
+      ];
 
-        # Map dev-specific attributes to the dev partition
-        partitionedAttrs = {
-          devShells = "dev";
-          checks = "dev";
-          formatter = "dev";
-        };
+      # Map dev-specific attributes to the dev partition
+      partitionedAttrs = {
+        devShells = "dev";
+        checks = "dev";
+        formatter = "dev";
+      };
 
-        # Dev partition with extra inputs
-        partitions.dev.extraInputsFlake = ./dev;
-        partitions.dev.module = ./dev/flake-module.nix;
-      }
-    );
+      # Dev partition with extra inputs
+      partitions.dev.extraInputsFlake = ./dev;
+      partitions.dev.module = ./dev/flake-module.nix;
+    };
 }

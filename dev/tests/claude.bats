@@ -41,6 +41,25 @@ mk_claude() {
   assert_output "token=rotated telemetry=1 args=hi"
 }
 
+@test "mkClaude refuses a token file that would end up in the store, and says when it already has" {
+  run mk_claude "tokenFile = $TOKEN_FILE;"
+  assert_failure
+  assert_output --partial 'error: mkClaude: tokenFile must be a string'
+
+  # Nix copies this one before anything can refuse it.
+  run mk_claude "tokenFile = \"\${$TOKEN_FILE}\";"
+  assert_failure
+  assert_output --partial 'every user may already be able to read the token. Replace the token'
+}
+
+# agenix names its directory on macOS with such a command.
+@test "mkClaude takes a token file whose path a program from the store prints" {
+  claude="$(mk_claude "tokenFile = \"\$(\${pkgs.coreutils}/bin/echo $TOKEN_FILE)\";")/bin/claude"
+
+  run "$claude" hi
+  assert_output "token=from-file telemetry=1 args=hi"
+}
+
 @test "mkClaude prefers a token already in the environment" {
   claude="$(mk_claude "tokenFile = \"$TOKEN_FILE\";")/bin/claude"
 

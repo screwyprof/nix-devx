@@ -11,7 +11,6 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-filter.url = "github:numtide/nix-filter";
     nix-devx = {
       url = "github:screwyprof/nix-devx";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -37,20 +36,9 @@
             languages.rust.enable = true;
             languages.rust.hooks = true;
 
-            pre-commit.settings.src = inputs.nix-filter.lib.filter {
-              root = ./.;
-              include = [
-                (inputs.nix-filter.lib.matchExt "rs")
-                (inputs.nix-filter.lib.matchExt "toml")
-                "flake.lock"
-              ];
-              exclude = [
-                ".direnv"
-                ".git"
-                "result"
-                "target"
-              ];
-            };
+            # `nix flake check` has no network, and clippy needs the project's dependencies. The hooks run on
+            # commit; run them all with `prek run --all-files`.
+            pre-commit.check.enable = false;
 
             devShells.default = pkgs.mkShellNoCC {
               inputsFrom = [
