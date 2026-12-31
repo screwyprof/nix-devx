@@ -53,9 +53,9 @@ If nobody can say who it is for and what it is for, say that plainly. It fails t
 
 ## 2. Go through it twice
 
-**Read a command before you run it.** Run it only if it changes nothing, or if everything it writes, logs and caches
-included, lands in a throwaway copy. Otherwise follow it by reading, and mark it as not run. Open a script's source
-early if you need it to judge that.
+**Read a command before you run it.** Run it only if it changes nothing, or if all it can touch, logs and caches
+included, is a throwaway copy. Otherwise follow it by reading, and mark it as not run. Open a script's source early if
+you need it to judge that.
 
 **First as the person it is for**, at their speed and with their knowledge, before you open its source or anything
 around it. Read the document straight through. Use the surface: do its main task from its own help alone, then make a

@@ -19,9 +19,9 @@ A document is finished when its reader can do what it is for, not when it is com
 5. **Cut.** For each part ask what it does for the intent. Good text that does nothing for it moves to where it does, or
    goes. This is the step people skip.
 6. **Check the claims.** Try the commands, open the links, look up the names. Read a command before you run it. Run it
-   only if it changes nothing, or if everything it writes, logs and caches included, lands in a throwaway copy.
-   Otherwise follow it by reading, and say in your answer, not in the document, that you did not run it. Describe what
-   is there, not what is planned.
+   only if it changes nothing, or if all it can touch, logs and caches included, is a throwaway copy. Otherwise follow
+   it by reading, and say in your answer, not in the document, that you did not run it. Describe what is there, not what
+   is planned.
 7. **Make it uniform last**, in the style the project already has. A tidy page that nobody can use is still useless.
 
 Then read it once as that reader. Where you stall, they will too. If they would still have to ask someone, the document
