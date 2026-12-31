@@ -44,7 +44,7 @@ mk_claude() {
 @test "mkClaude refuses a token file that would end up in the store, and says when it already has" {
   run mk_claude "tokenFile = $TOKEN_FILE;"
   assert_failure
-  assert_output --partial 'would copy the token into the store'
+  assert_output --partial 'error: mkClaude: tokenFile must be a string'
 
   # Nix copies this one before anything can refuse it.
   run mk_claude "tokenFile = \"\${$TOKEN_FILE}\";"
