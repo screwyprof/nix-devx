@@ -197,7 +197,7 @@ Every extension in these lists comes from the [vetted catalog](vscode-catalog.md
 - `ai.claude.devShellUnrestricted` - always skips permissions
 
 **Skills and agents:** `ai.skills.<name>.enable` and `ai.agents.<name>.enable` choose the shared ones, and
-`homeModules.ai` installs them in a home. The enabled languages set the defaults: see [skills](skills.md#using-one).
+`homeModules.ai` installs them in a home. The enabled languages set the defaults: see [skills](skills.md#installing).
 
 **Outside a shell:** `nix-devx.lib.mkClaude { inherit pkgs; tokenFile = "…"; }` returns the same wrapper as a
 package, for home-manager.

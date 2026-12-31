@@ -65,7 +65,7 @@ nix develop "github:screwyprof/nix-devx?dir=shells/go" --no-write-lock-file
 
 For home-manager: `homeModules.editors-vscode` places VS Code extensions and settings in a home opened through
 Remote-SSH ([details](docs/modules.md#editors-vscode)), and `homeModules.ai` installs shared skills and agents for
-Claude Code ([details](docs/skills.md#using-one)).
+Claude Code ([details](docs/skills.md#installing)).
 
 ## Documentation
 
@@ -73,7 +73,7 @@ Claude Code ([details](docs/skills.md#using-one)).
 - **[VS Code catalog](docs/vscode-catalog.md)** - The vetted extensions, and how to add or update one
 - **[VS Code version](docs/vscode-release.md)** - The pinned app and its server, and how to check and move them
 - **[Claude Code version](docs/claude-release.md)** - The pinned version, and how to check and move it
-- **[Agent skills and agents](docs/skills.md)** - Shared by coding agents: a reviewer, audits, Rust and Nix review
+- **[Agent skills and agents](docs/skills.md)** - Shared by coding agents: reviews, audits, and help with structure and docs
 - **[Templates](docs/templates.md)** - Available templates
 - **[Dev Shells](docs/shells.md)** - Ad-hoc dev environments
 
