@@ -141,6 +141,7 @@ in
                   ]
               )
               ++ [
+                pkgs.stdenv.cc # rustc links with it; a mkShellNoCC consumer has none
                 pkgs.bacon
                 pkgs.cargo-edit
                 pkgs.cargo-audit

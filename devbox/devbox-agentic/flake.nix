@@ -184,7 +184,6 @@
                 systemd.user.services.agent-canvas = {
                   Unit = {
                     Description = "OpenHands Agent Canvas (ingress :8000)";
-                    After = [ "network.target" ];
                   };
                   Service = {
                     ExecStart = "${startAgentCanvas}";

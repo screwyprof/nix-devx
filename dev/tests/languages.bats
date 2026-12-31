@@ -29,6 +29,12 @@ in_shell() {
   assert_line "hello from scala"
 }
 
+@test "rust: compiles and runs" {
+  in_shell rust 'cargo init --vcs none --name hello; cargo run'
+  assert_success
+  assert_line "Hello, world!"
+}
+
 @test "ocaml: compiles, runs, and has a language server and formatter" {
   echo '(lang dune 3.0)' > dune-project
   echo '(executable (name hello))' > dune

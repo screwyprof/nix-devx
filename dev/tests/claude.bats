@@ -103,3 +103,25 @@ mk_claude() {
   assert [ -n "$wrapper" ]
   assert_equal "$hook" "$wrapper"
 }
+
+@test "a user's own overlays do not change the pinned claude" {
+  mkdir -p "$BATS_TEST_TMPDIR/home/.config/nixpkgs/overlays"
+  echo 'final: prev: { claude-code = throw "the overlay of the user"; }' \
+    > "$BATS_TEST_TMPDIR/home/.config/nixpkgs/overlays/claude.nix"
+  export HOME="$BATS_TEST_TMPDIR/home"
+
+  # The overlay is one that nix finds.
+  run nix eval --impure --raw --expr \
+    "(import (builtins.getFlake \"git+file://$FLAKE_ROOT\").inputs.nixpkgs-claude { config.allowUnfree = true; }).claude-code.name"
+  assert_failure
+  assert_output --partial 'the overlay of the user'
+
+  run nix eval --impure --raw --expr "
+    let flake = builtins.getFlake \"git+file://$FLAKE_ROOT\";
+    in (flake.lib.mkClaude { pkgs = flake.inputs.nixpkgs.legacyPackages.\${builtins.currentSystem}; }).drvPath"
+  assert_success
+
+  system="$(nix eval --impure --raw --expr builtins.currentSystem)"
+  run nix eval --impure --raw "path:$FLAKE_ROOT?dir=shells/claude#devShells.$system.default.drvPath" --no-write-lock-file
+  assert_success
+}

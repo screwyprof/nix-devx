@@ -47,6 +47,9 @@ includes it through `inputsFrom`.
 
 **Hooks:** gofumpt, golangci-lint
 
+**Formatters:** gofumpt, and those that `formatters` in your `.golangci.yml` turns on. Linting is left to the hooks: it
+needs the project's dependencies, which `nix flake check` cannot download.
+
 ---
 
 ### languages-rust
@@ -61,7 +64,7 @@ includes it through `inputsFrom`.
 
 **Provides:** `languages.rust.devShell`
 
-**Tools:** rustc, cargo, bacon, cargo-edit, cargo-audit, cargo-nextest, cargo-watch, lcov
+**Tools:** rustc, cargo, bacon, cargo-edit, cargo-audit, cargo-nextest, cargo-watch, lcov, and a C compiler to link with
 
 **Hooks:** cargo fmt, clippy
 

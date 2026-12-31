@@ -110,6 +110,8 @@ in
             (import nixpkgs-claude {
               inherit system;
               config.allowUnfree = true;
+              # Left out, an impure evaluation reads the user's own overlays.
+              overlays = [ ];
             }).claude-code;
           defaultText = lib.literalExpression "claude-code from nix-devx's nixpkgs-claude";
           description = "The claude-code package the wrapper and both devShells run.";

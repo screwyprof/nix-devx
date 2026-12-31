@@ -28,13 +28,17 @@ teardown() {
 }
 
 # A project made from the template, using THIS tree's nix-devx. The template itself points at GitHub, which would
-# test what is already published. Its other inputs are the ones locked in dev/: finding the newest takes GitHub's API,
+# test what is already published. The other inputs are the ones locked in dev/: finding the newest takes GitHub's API,
 # which allows 60 requests an hour. An input that dev/ lacks still does, so lock it there too.
 init_template() {
   cd "$TEST_DIR"
   nix flake init -t "$FLAKE_ROOT#$1"
   sed -i.orig "s|github:screwyprof/nix-devx|git+file://$FLAKE_ROOT|" flake.nix
   grep -q "git+file://$FLAKE_ROOT" flake.nix
+  lock_from_dev
+}
+
+lock_from_dev() {
   local locked=()
   while read -r name url; do
     locked+=(--override-input "$name" "$url")
@@ -150,12 +154,16 @@ assert_commit_refused_by() {
 }
 
 # The sandbox of `nix flake check` has no network, so nothing there may need the project's dependencies.
-@test "a go project with a dependency passes nix flake check" {
-  init_template_repo go
+go_project_with_dependency() {
   printf 'module example.invalid/x\n\ngo 1.26\n\nrequire github.com/google/uuid v1.6.0\n' > go.mod
   printf 'package main\n\nimport "github.com/google/uuid"\n\nfunc main() { println(uuid.NewString()) }\n' > main.go
   printf 'github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\n' > go.sum
   printf 'github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=\n' >> go.sum
+}
+
+@test "a go project with a dependency passes nix flake check" {
+  init_template_repo go
+  go_project_with_dependency
   git add -A
 
   run nix flake check
@@ -171,6 +179,42 @@ assert_commit_refused_by() {
 
   run nix flake check
   assert_success
+}
+
+@test "a go project with a dependency and formatters passes nix flake check" {
+  cd "$TEST_DIR"
+  system="$(nix eval --impure --raw --expr builtins.currentSystem)"
+  cat > flake.nix <<NIX
+{
+  inputs.nix-devx.url = "git+file://$FLAKE_ROOT";
+  inputs.nixpkgs.follows = "nix-devx/nixpkgs";
+  inputs.flake-parts.follows = "nix-devx/flake-parts";
+  inputs.treefmt-nix.url = "github:numtide/treefmt-nix";
+  inputs.treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+    systems = [ "$system" ];
+    imports = [ inputs.treefmt-nix.flakeModule inputs.nix-devx.flakeModules.languages-go ];
+    perSystem.languages.go = { enable = true; formatters = true; };
+  };
+}
+NIX
+  lock_from_dev
+  printf 'version: "2"\nformatters:\n  enable: [golines]\n  settings: { golines: { max-len: 60 } }\n' > .golangci.yml
+  go_project_with_dependency
+  git init -q
+  git add -A
+  run nix build --no-link ".#checks.$system.treefmt"
+  assert_success
+
+  # It still formats: golines splits a long line, which gofumpt does not.
+  printf 'package main\n\nfunc main() {\n\tprintln("%s", "%s", "%s")\n}\n' \
+    aaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbb cccccccccccccccccccc > main.go
+  git add -A
+  run nix build --no-link ".#checks.$system.treefmt"
+  assert_failure
+  nix fmt
+  run cat main.go
+  assert_line --regexp '^[[:space:]]+"bbbbbbbbbbbbbbbbbbbb",$'
 }
 
 @test "nix flake check refuses a nix project that its hooks refuse" {
@@ -191,6 +235,14 @@ assert_commit_refused_by() {
 
   assert_success
   assert_output --partial 'Claude Code Development Environment'
+}
+
+@test "no template needs a file from outside its own folder" {
+  outside="$(nix eval --json "$FLAKE_ROOT#templates" --apply 'builtins.mapAttrs (_: t:
+    builtins.filter (url: builtins.match "(path:|[./]).*" url != null)
+      (map (i: i.url or "") (builtins.attrValues (import "${t.path}/flake.nix").inputs)))')"
+  run jq -c 'with_entries(select(.value != []))' <<< "$outside"
+  assert_output "{}"
 }
 
 @test "claude-unrestricted shell works" {
