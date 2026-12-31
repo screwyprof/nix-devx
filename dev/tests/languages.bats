@@ -29,6 +29,36 @@ in_shell() {
   assert_line "hello from scala"
 }
 
+@test "rust: compiles and runs" {
+  in_shell rust 'cargo init --vcs none --name hello; cargo run'
+  assert_success
+  assert_line "Hello, world!"
+}
+
+# $1 is an expression for the consumer's shell, given `pkgs` and `rust`, this repo's Rust shell.
+in_rust_consumer() {
+  run nix develop --ignore-environment --keep HOME --impure --expr "
+    let
+      f = builtins.getFlake \"git+file://$FLAKE_ROOT\";
+      pkgs = f.inputs.nixpkgs.legacyPackages.\${builtins.currentSystem};
+      rust = f.devShells.\${builtins.currentSystem}.rust-test;
+    in $1" --command bash -ec "$2" < /dev/null
+}
+
+@test "rust: a project keeps its own compiler" {
+  in_rust_consumer 'pkgs.mkShellNoCC { inputsFrom = [ rust ]; packages = [ pkgs.clang ]; }' \
+    'echo "CC=$CC"; echo "cc=$(cc --version | head -1)"'
+  assert_success
+  assert_line "CC=clang"
+  assert_line --partial "cc=clang version"
+
+  in_rust_consumer 'pkgs.mkShell.override { stdenv = pkgs.clangStdenv; } { inputsFrom = [ rust ]; }' \
+    'echo "CC=$CC"; echo "cc=$(cc --version | head -1)"'
+  assert_success
+  assert_line "CC=clang"
+  assert_line --partial "cc=clang version"
+}
+
 @test "ocaml: compiles, runs, and has a language server and formatter" {
   echo '(lang dune 3.0)' > dune-project
   echo '(executable (name hello))' > dune

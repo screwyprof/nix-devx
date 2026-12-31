@@ -8,6 +8,8 @@
     (import nixpkgs-claude {
       inherit (pkgs.stdenv.hostPlatform) system;
       config.allowUnfree = true;
+      # Left out, an impure evaluation reads the user's own overlays.
+      overlays = [ ];
     }).claude-code,
   # Read when `claude` STARTS. A string, never a nix path, nor "${./token}": either copies the token into
   # the store.

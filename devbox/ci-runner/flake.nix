@@ -155,8 +155,6 @@
                 systemd.user.services.github-runner = {
                   Unit = {
                     Description = "GitHub Actions runner (caged)";
-                    After = [ "network-online.target" ];
-                    Wants = [ "network-online.target" ];
                   };
 
                   Service = {

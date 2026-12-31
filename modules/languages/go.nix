@@ -129,9 +129,6 @@ in
           };
         }
         # treefmt formatters (only if treefmt module is loaded)
-        # treefmt passes individual files; golangci-lint needs package scope.
-        # Wrap it in a script that ignores the file args and runs ./... from srcDir.
-        # golangci-lint --fix applies gofumpt + gci + golines in one pass.
         (optionalAttrs hasPreCommit {
           pre-commit.settings.hooks = mkIf cfg.hooks {
             gofumpt = {
@@ -176,7 +173,9 @@ in
                   export CGO_ENABLED=0 GOTOOLCHAIN=local
                   ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
                   cd "$ROOT/${cfg.srcDir}"
-                  exec ${goPkgs.golangci-lint}/bin/golangci-lint run --fix ./...
+                  # Not `run --fix`: linting needs the project's dependencies, and `nix flake check`, where treefmt
+                  # runs too, has no network. This applies the formatters that .golangci.yml turns on.
+                  exec ${goPkgs.golangci-lint}/bin/golangci-lint fmt ./...
                 ''
               );
               options = [ ];
