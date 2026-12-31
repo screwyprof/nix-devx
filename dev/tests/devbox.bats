@@ -103,6 +103,7 @@ enter_wp() {
   assert_line "$venv/bin/python3"
   assert_line 1
   assert_line --partial "from $venv/lib/"
+  assert_line "creating $venv"
 }
 
 @test "the wp-legacy shell leaves a working venv alone, also one with another Python" {
@@ -116,4 +117,15 @@ enter_wp() {
   assert_success
   assert_line --regexp '^Python 3\.12\.'
   assert_equal "$(cat "$VENV_ROOT/.venv/pyvenv.cfg")" "$before"
+}
+
+@test "the wp-legacy shell says when a new Python version hides the installed packages" {
+  [ "$(nix eval --impure --raw --expr builtins.currentSystem)" = aarch64-linux ] || skip "the shell is aarch64-linux only"
+  export VENV_ROOT="$BATS_TEST_TMPDIR"
+  mkdir -p "$VENV_ROOT/.venv/bin" "$VENV_ROOT/.venv/lib/python3.1/site-packages"
+  ln -s /nix/store/gone/bin/python3 "$VENV_ROOT/.venv/bin/python3"
+
+  run enter_wp true
+  assert_success
+  assert_line --regexp "^creating $VENV_ROOT/.venv for Python 3\.[0-9]+; install your packages again$"
 }

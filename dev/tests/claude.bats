@@ -41,14 +41,15 @@ mk_claude() {
   assert_output "token=rotated telemetry=1 args=hi"
 }
 
-@test "mkClaude refuses a token file that would end up in the store" {
+@test "mkClaude refuses a token file that would end up in the store, and says when it already has" {
   run mk_claude "tokenFile = $TOKEN_FILE;"
   assert_failure
   assert_output --partial 'would copy the token into the store'
 
+  # Nix copies this one before anything can refuse it.
   run mk_claude "tokenFile = \"\${$TOKEN_FILE}\";"
   assert_failure
-  assert_output --partial 'would copy the token into the store'
+  assert_output --partial 'every user may already be able to read the token. Replace the token'
 }
 
 # agenix names its directory on macOS with such a command.

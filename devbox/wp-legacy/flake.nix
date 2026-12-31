@@ -85,9 +85,13 @@
                 VENV_ROOT=''${VENV_ROOT:-/workspace}
                 if [ -d "$VENV_ROOT" ] && [ -w "$VENV_ROOT" ]; then
                   # The venv outlives the store path of its Python. Only a dead one is made again, which keeps the
-                  # installed packages; after a new minor version they have to be installed again.
+                  # installed packages, but a new minor version does not see them.
                   if ! "$VENV_ROOT/.venv/bin/python3" -c "" 2>/dev/null; then
-                    echo "creating $VENV_ROOT/.venv"
+                    again=
+                    if [ -d "$VENV_ROOT/.venv/lib" ] && [ ! -d "$VENV_ROOT/.venv/lib/python${pkgs.python3.pythonVersion}" ]; then
+                      again=" for Python ${pkgs.python3.pythonVersion}; install your packages again"
+                    fi
+                    echo "creating $VENV_ROOT/.venv$again"
                     # venv keeps a link that is already there, also a dead one.
                     if [ -d "$VENV_ROOT/.venv/bin" ]; then
                       find "$VENV_ROOT/.venv/bin" -name 'python*' -xtype l -delete
