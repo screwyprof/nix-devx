@@ -47,8 +47,9 @@ includes it through `inputsFrom`.
 
 **Hooks:** gofumpt, golangci-lint
 
-**Formatters:** gofumpt, and those that `formatters` in your `.golangci.yml` turns on. Linting is left to the hooks: it
-needs the project's dependencies, which `nix flake check` cannot download.
+**Formatters:** gofumpt, and those that `formatters` in your `.golangci.yml` turns on. Other Go modules
+inside `srcDir` are formatted too. `nix fmt` applies no lint fixes: linting needs the project's dependencies, which
+`nix flake check` cannot download. The hooks lint on commit, or run `golangci-lint run --fix`.
 
 ---
 
@@ -64,7 +65,7 @@ needs the project's dependencies, which `nix flake check` cannot download.
 
 **Provides:** `languages.rust.devShell`
 
-**Tools:** rustc, cargo, bacon, cargo-edit, cargo-audit, cargo-nextest, cargo-watch, lcov, and a C compiler to link with
+**Tools:** rustc, cargo, bacon, cargo-edit, cargo-audit, cargo-nextest, cargo-watch, lcov, and a C compiler to link with if the shell has none
 
 **Hooks:** cargo fmt, clippy
 

@@ -141,7 +141,6 @@ in
                   ]
               )
               ++ [
-                pkgs.stdenv.cc # rustc links with it; a mkShellNoCC consumer has none
                 pkgs.bacon
                 pkgs.cargo-edit
                 pkgs.cargo-audit
@@ -157,6 +156,9 @@ in
               # All env vars exported here — top-level Nix attrs are NOT propagated
               # through inputsFrom, so this is the only reliable place to set them.
               export CARGO_HOME=''${CARGO_HOME:-${cfg.cargoHome}}
+              # rustc links with `cc`. Only when there is none: as a package it would replace the project's own
+              # compiler, and on macOS Xcode's, whose SDK has the libiconv that the `libc` crate links with.
+              command -v cc >/dev/null || export PATH="$PATH:${pkgs.stdenv.cc}/bin"
               mkdir -p "$CARGO_HOME"
               ${lib.optionalString cfg.coverage (
                 # An outer shell's values belong to its own rustc, so they are never kept.
