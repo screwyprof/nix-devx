@@ -62,8 +62,8 @@ options, screens. Judge what they meet, not the code behind it.
 
 ## Example
 
-`box` manages small servers: `box create`, `box ls`, `box rm`, `box attach`, `box cfg set`, `box cfg reset` and `box
-gc-index`.
+`box` manages small servers: `box create`, `box ls`, `box rm`, `box attach`, `box cfg set`, `box cfg reset` and
+`box gc-index`.
 
 **A weak review:** "`cfg` is abbreviated and the others are not. `ls` has no `--json`. Some help texts end in a full
 stop." All true, and nobody is helped.
