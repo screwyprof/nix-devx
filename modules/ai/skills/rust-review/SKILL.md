@@ -64,7 +64,10 @@ Skip `target/`, generated code and build output.
 ### Lint hygiene
 - `M-STATIC-VERIFICATION`: Compare `[workspace.lints]` in the root `Cargo.toml`, or `[lints]` in a single
   crate, with the lists there. Name what is missing; a lint the project sets to `allow` is its choice
-- In a workspace, every member needs `[lints]` with `workspace = true`, or the list does nothing for it
+- `correctness` is an exception: Clippy denies it by default, so don't report it as missing. The list's `warn`
+  weakens it, unless Clippy runs with `-D warnings`
+- In a workspace, every member needs `[lints]` with `workspace = true`, or the list does nothing for it. Cargo
+  refuses that beside a member's own lints: compare those with the list, or propose moving them to the root
 - Run `cargo clippy` and report findings
 
 ## Output format
