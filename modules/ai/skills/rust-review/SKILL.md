@@ -62,7 +62,9 @@ Skip `target/`, generated code and build output.
 - Futures must be `Send` (`M-TYPES-SEND`)
 
 ### Lint hygiene
-- Check if `[workspace.lints]` exists in root Cargo.toml
+- `M-STATIC-VERIFICATION`: Compare `[workspace.lints]` in the root `Cargo.toml`, or `[lints]` in a single
+  crate, with the lists there. Name what is missing; a lint the project sets to `allow` is its choice
+- In a workspace, every member needs `[lints]` with `workspace = true`, or the list does nothing for it
 - Run `cargo clippy` and report findings
 
 ## Output format
