@@ -162,7 +162,11 @@ in_home() { (cd "$PROJECT_HOME" && find . ! -type d | sort); }
   [[ "$stderr" == *"session: not everything this project brings is in the home"* ]] || fail "stderr: $stderr"
 }
 
-@test "a project with neither an editor nor Claude brings nothing" {
+@test "a project with neither an editor nor Claude brings nothing, and takes back what it brought" {
+  start "$(hook "{ $BARE ai.claude.enable = true; editors.vscode.settings.a = 1; }")"
+  run in_home
+  assert_line ./.vscode-server/extensions
+
   run --separate-stderr start "$(hook "{ languages.rust.enable = true; }" languages-rust)"
   assert_success
   assert_equal "$stderr" ""
