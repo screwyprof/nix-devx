@@ -186,10 +186,11 @@ editors.vscode = {
 };
 ```
 
-Several modules can set these options and they merge. In a devbox project, [`session`](#session) does this without
-home-manager. Before turning it on in a home VS Code has already connected to,
+Several modules can set these options and they merge. Before turning it on in a home VS Code has already connected to,
 remove that home's `.vscode-server/extensions` directory and `.vscode-server/data/Machine/settings.json`: home-manager
 refuses to replace them.
+
+In a devbox project, [`session`](#session) places them without home-manager.
 
 VS Code itself, and the server it needs in such a home, are pinned here too: see [the VS Code version](vscode-release.md).
 
@@ -262,7 +263,6 @@ the other modules declare, so the flake needs no home-manager and does not have 
 
 - the VS Code extensions and settings of `editors-vscode`
 - the skills and agents of `ai-claude`
-- the processes below
 
 ```nix
 imports = with inputs.nix-devx.flakeModules; [ session languages-rust editors-vscode ai-claude ];
@@ -270,13 +270,6 @@ imports = with inputs.nix-devx.flakeModules; [ session languages-rust editors-vs
 perSystem = { config, pkgs, ... }: {
   languages.rust.enable = true;
   ai.claude.enable = true;
-
-  processes.db.exec = "exec ${pkgs.redis}/bin/redis-server";
-  processes.web = {
-    exec = "exec my-server --port 8000";
-    path = [ pkgs.my-server ];
-    after = [ "db" ];
-  };
 
   devShells.default = pkgs.mkShell {
     inputsFrom = [
@@ -288,21 +281,17 @@ perSystem = { config, pkgs, ... }: {
 };
 ```
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `processes.<name>.exec` | bash script | | What to run, in the foreground |
-| `processes.<name>.path` | list of packages | `[ ]` | Programs the script uses, beside coreutils, findutils, grep and sed. It does not see the shell's |
-| `processes.<name>.after` | list of names | `[ ]` | Processes to start before this one |
-| `processes.<name>.serviceConfig` | attribute set | `{ }` | More settings for systemd's `[Service]` section, or others than the defaults |
-
 **Provides:** `session.devShell`
 
 - **When:** only when devbox starts the shell, which it marks with the variable `DEVBOX_SESSION_START`. `nix develop` on
   the same flake changes no home.
-- **What the project drops** is gone after the next start. Files and links that somebody else put there stay, and the
-  shell names the ones in its way.
-- **Processes** are systemd user services. They start with the cage, after its secrets, and restart after a crash. A
-  native project has no systemd of its own, so there they do not run, and the shell says so.
+- **What the project drops** is gone after the next start.
+- **What is there already** stays, and the shell names what is in its way. So in a home VS Code has connected to before,
+  first remove the `.vscode-server/extensions` directory and `.vscode-server/data/Machine/settings.json`.
+- **Links from home-manager** are replaced, because a project may have used it before. So do not let a home-manager home
+  place the same files, with `homeModules.editors-vscode` or `homeModules.ai`: its next activation would fail.
+
+The Claude extension is unfree, so `pkgs` needs `allowUnfree`.
 
 ---
 

@@ -62,7 +62,7 @@ nix develop "github:screwyprof/nix-devx?dir=shells/go" --no-write-lock-file
 | `languages-ocaml` | OCaml, dune, the language server and formatter |
 | `ai-claude` | Claude Code integration |
 | `ai-bmad-method` | BMad Method framework |
-| `session` | A devbox project's extensions, settings, skills and processes, put in place by its own shell |
+| `session` | A devbox project's extensions, settings and skills, put in place by its own shell |
 
 For home-manager: `homeModules.editors-vscode` places VS Code extensions and settings in a home opened through
 Remote-SSH ([details](docs/modules.md#editors-vscode)), and `homeModules.ai` installs shared skills and agents for

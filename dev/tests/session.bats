@@ -85,21 +85,17 @@ in_home() { (cd "$PROJECT_HOME" && find . ! -type d | sort); }
 }
 
 @test "what the project drops leaves the home, and nothing else does" {
-  start "$(hook "{ $BARE ai.claude.enable = true; editors.vscode.settings.a = 1;
-    processes.one.exec = \"true\"; processes.two.exec = \"true\"; }")"
+  start "$(hook "{ $BARE ai.claude.enable = true; editors.vscode.settings.a = 1; }")"
   ln -s /nix/store/some-other-thing "$PROJECT_HOME/.claude/skills/by-hand"
   mkdir "$PROJECT_HOME/.claude/skills/own" "$PROJECT_HOME/.vscode-server/data/logs"
   echo mine > "$PROJECT_HOME/.claude/skills/own/SKILL.md"
 
-  start "$(hook "{ $BARE ai.claude.enable = true; ai.skills.audit.enable = false; ai.agents.reviewer.enable = false;
-    processes.two.exec = \"true\"; }")"
+  start "$(hook "{ $BARE ai.claude.enable = true; ai.skills.audit.enable = false; ai.agents.reviewer.enable = false; }")"
   run in_home
   assert_output "./.claude/skills/by-hand
 ./.claude/skills/glazkov
 ./.claude/skills/own/SKILL.md
 ./.claude/skills/writing-docs
-./.config/systemd/user/default.target.wants/two.service
-./.config/systemd/user/two.service
 ./.vscode-server/extensions"
 }
 
@@ -166,41 +162,10 @@ in_home() { (cd "$PROJECT_HOME" && find . ! -type d | sort); }
   [[ "$stderr" == *"session: not everything this project brings is in the home"* ]] || fail "stderr: $stderr"
 }
 
-# unit <key> <process>: the values of a key in a process' unit.
-unit() { sed -n "s|^$1=||p" "$PROJECT_HOME/.config/systemd/user/$2.service"; }
-
-@test "a process is a service that starts with the cage and restarts after a crash" {
-  start "$(hook '{ processes.web = { exec = "echo \"from $(hello)\""; path = [ pkgs.hello ]; }; }' "")"
-  run in_home
-  assert_output "./.config/systemd/user/default.target.wants/web.service
-./.config/systemd/user/web.service"
-  assert_equal "$(unit Restart web)" on-failure
-  assert_equal "$(unit After web)" ""
-  run env -i "$(unit Environment web | tr -d '"')" "$(unit ExecStart web)"
-  assert_output "from Hello, world!"
-}
-
-@test "a process can wait for another and change how systemd runs it" {
-  start "$(hook '{ processes.db.exec = "true"; processes.web = { exec = "true"; after = [ "db" ];
-    serviceConfig = { Restart = "always"; ExecStartPre = [ "/a" "/b" ]; }; }; }' "")"
-  assert_equal "$(unit After web)" db.service
-  assert_equal "$(unit Wants web)" db.service
-  assert_equal "$(unit Restart web)" always
-  assert_equal "$(unit ExecStartPre web)" "/a
-/b"
-}
-
-@test "waiting for a process that does not exist is refused" {
-  run hook '{ processes.web = { exec = "true"; after = [ "bd" ]; }; }' ""
-  assert_failure
-  assert_output --partial 'processes.web.after'
-}
-
-@test "a native project says that its processes do not start" {
-  hook=$(hook '{ processes.web.exec = "true"; }' "")
-  run --separate-stderr start "$hook" DEVBOX_SUBSTRATE=native
+@test "a project with neither an editor nor Claude brings nothing" {
+  run --separate-stderr start "$(hook "{ languages.rust.enable = true; }" languages-rust)"
   assert_success
-  assert_equal "$stderr" "session: processes start only in a cage, so this project's do not run: web"
+  assert_equal "$stderr" ""
   run in_home
   assert_output ""
 }
