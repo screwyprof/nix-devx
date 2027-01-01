@@ -4,7 +4,9 @@
 let
   inherit (lib)
     concatMap
+    mapAttrs
     mergeAttrsList
+    mkDefault
     mkOption
     optionalAttrs
     optionals
@@ -96,24 +98,21 @@ in
 
         extensions = mkOption {
           type = types.listOf types.package;
-          readOnly = true;
           description = ''
-            VS Code extensions implied by the languages enabled in this shell, plus the
-            editor-core ones (direnv, errorlens).
+            The project's VS Code extensions: those of the languages enabled in this shell, the editor-core ones
+            (direnv, errorlens), and what you add.
 
-            READ-ONLY and inert: enabling a language yields a toolchain, never an installed extension.
-            A consumer opts in explicitly (a devbox session flake composes this into its declared set),
-            so a headless shell that wants only the toolchain carries no extension closure — and none
-            of the unfree ones reach anyone who did not ask for an editor.
+            Inert: enabling a language yields a toolchain, never an installed extension. Something has to place them, such
+            as `session.devShell`, so a headless shell that wants only the toolchain carries no extension closure — and
+            none of the unfree ones reach anyone who did not ask for an editor.
           '';
         };
 
         settings = mkOption {
           type = types.attrsOf types.anything;
-          readOnly = true;
           description = ''
-            VS Code settings the extensions above need to use this shell's tools. Inert like `extensions`.
-            Override with `config.editors.vscode.settings // { … }`, which replaces a nested value whole.
+            The project's VS Code settings: what the extensions above need to use this shell's tools, and what you add.
+            One you set replaces the language's, a nested value as a whole. Inert like `extensions`.
           '';
         };
 
@@ -142,11 +141,12 @@ in
         ++ optionals (config.ai.claude.enable or false) all.claude
         ++ concatMap (name: optionals (enabled name) sets.${name}) (builtins.attrNames sets);
 
-      config.editors.vscode.settings =
+      config.editors.vscode.settings = mapAttrs (_: mkDefault) (
         optionalAttrs cfg.direnv.enable settings.direnv
         // mergeAttrsList (
           map (name: optionalAttrs (enabled name) settings.${name}) (builtins.attrNames languageSettings)
-        );
+        )
+      );
 
       config.editors.vscode.extensionsDir = vscodeServerExtensions {
         inherit pkgs;

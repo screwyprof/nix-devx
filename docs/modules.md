@@ -153,6 +153,15 @@ Scala, direnv). Place it together with the extensions:
 TypeScript (ESLint, Prettier) and Astro have extensions but no language module. Take them from the library:
 `with inputs.nix-devx.lib.vscodeExtensionsFor pkgs; typescript ++ astro`.
 
+To add an extension or change a setting for one project, set it beside the languages. `pkgs` needs `allowUnfree` for some
+extensions:
+
+```nix
+languages.rust.enable = true;
+editors.vscode.extensions = [ (inputs.nix-devx.lib.vscodeCatalog pkgs)."jebbs.plantuml" ];
+editors.vscode.settings."rust-analyzer.check.command" = "check";
+```
+
 The two Go extensions conflict, so a project picks one:
 
 ```nix
@@ -177,7 +186,8 @@ editors.vscode = {
 };
 ```
 
-Several modules can set these options and they merge. Before turning it on in a home VS Code has already connected to,
+Several modules can set these options and they merge. In a devbox project, [`session`](#session) does this without
+home-manager. Before turning it on in a home VS Code has already connected to,
 remove that home's `.vscode-server/extensions` directory and `.vscode-server/data/Machine/settings.json`: home-manager
 refuses to replace them.
 
@@ -240,6 +250,59 @@ software development lifecycle.
 | `enable` | bool | false | Enable BMad Method |
 
 **Provides:** `packages.bmad-method`, `ai.bmad-method.devShell`
+
+---
+
+## Session
+
+### session
+
+For the flake of a [devbox](https://github.com/screwyprof/devbox) project. Its shell puts into the project's home what
+the other modules declare, so the flake needs no home-manager and does not have to know whose home it is:
+
+- the VS Code extensions and settings of `editors-vscode`
+- the skills and agents of `ai-claude`
+- the processes below
+
+```nix
+imports = with inputs.nix-devx.flakeModules; [ session languages-rust editors-vscode ai-claude ];
+
+perSystem = { config, pkgs, ... }: {
+  languages.rust.enable = true;
+  ai.claude.enable = true;
+
+  processes.db.exec = "exec ${pkgs.redis}/bin/redis-server";
+  processes.web = {
+    exec = "exec my-server --port 8000";
+    path = [ pkgs.my-server ];
+    after = [ "db" ];
+  };
+
+  devShells.default = pkgs.mkShell {
+    inputsFrom = [
+      config.session.devShell
+      config.languages.rust.devShell
+      config.ai.claude.devShell
+    ];
+  };
+};
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `processes.<name>.exec` | bash script | | What to run, in the foreground |
+| `processes.<name>.path` | list of packages | `[ ]` | Programs the script uses, beside coreutils, findutils, grep and sed. It does not see the shell's |
+| `processes.<name>.after` | list of names | `[ ]` | Processes to start before this one |
+| `processes.<name>.serviceConfig` | attribute set | `{ }` | More settings for systemd's `[Service]` section, or others than the defaults |
+
+**Provides:** `session.devShell`
+
+- **When:** only when devbox starts the shell, which it marks with the variable `DEVBOX_SESSION_START`. `nix develop` on
+  the same flake changes no home.
+- **What the project drops** is gone after the next start. Files and links that somebody else put there stay, and the
+  shell names the ones in its way.
+- **Processes** are systemd user services. They start with the cage, after its secrets, and restart after a crash. A
+  native project has no systemd of its own, so there they do not run, and the shell says so.
 
 ---
 

@@ -14,8 +14,8 @@ Nix too.
 
 ## Installing
 
-With Nix this takes two steps: a project's flake chooses, and a home installs. Without Nix or home-manager, copy the
-files.
+With Nix this takes two steps: a project's flake chooses, and something installs: the [`session`](modules.md#session)
+shell in a devbox project, or a home. Without Nix, copy the files.
 
 **A flake** chooses with the `ai-claude` module. Every skill has an option `ai.skills.<name>.enable`, and every agent
 `ai.agents.<name>.enable`. `ai.claude.enable` turns on what the table above says and the `reviewer` agent. Name one only
