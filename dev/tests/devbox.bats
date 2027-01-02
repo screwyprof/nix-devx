@@ -77,7 +77,7 @@ names() {
     run cmp "$shared" "$DEVBOX/$name/flake.lock"
     assert_success
   done
-  for input in nixpkgs flake-parts nixpkgs-claude nixpkgs-vscode; do
+  for input in nixpkgs flake-parts nix-devx nixpkgs-claude nixpkgs-vscode; do
     assert_equal "$(jq -r ".nodes[\"$input\"].locked.rev" "$with")" "$(jq -r ".nodes[\"$input\"].locked.rev" "$without")"
   done
 }
