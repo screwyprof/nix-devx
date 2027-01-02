@@ -103,9 +103,11 @@ in_home() { (cd "$PROJECT_HOME" && find . ! -type d | sort); }
   for pid in "$dead" "$$"; do
     ln -s "$(readlink "$PROJECT_HOME/.claude/skills/audit")" "$PROJECT_HOME/.claude/skills/.new.$pid"
   done
+  echo mine > "$PROJECT_HOME/.claude/skills/.new.notes"
   start "$hook"
   assert [ ! -L "$PROJECT_HOME/.claude/skills/.new.$dead" ]
   assert [ -L "$PROJECT_HOME/.claude/skills/.new.$$" ]
+  assert [ -f "$PROJECT_HOME/.claude/skills/.new.notes" ]
 }
 
 @test "what the project drops leaves the home, and nothing else does" {
