@@ -14,12 +14,15 @@ setup() {
 }
 
 # hook <perSystem config> [<flake modules>] -> the path of a file with the shell hook of a project with this config.
+# SYSTEM: for another system, and then only whether it evaluates.
 # Small stand-ins for the extensions: the real ones are vscode.bats' business, and a download.
 hook() {
-  nix build --no-link --print-out-paths --impure --expr "
+  local do=(build --no-link --print-out-paths)
+  if [ -n "${SYSTEM:-}" ]; then do=(eval); fi
+  nix "${do[@]}" --impure --expr "
     let
       f = builtins.getFlake \"git+file://$ROOT\";
-      system = builtins.currentSystem;
+      system = let other = builtins.getEnv \"SYSTEM\"; in if other == \"\" then builtins.currentSystem else other;
       out = f.inputs.flake-parts.lib.mkFlake { inputs = f.inputs // { self = f; }; } {
         systems = [ system ];
         imports = with f.flakeModules; [ session ${2-ai-claude editors-vscode languages-go languages-rust} ];
@@ -225,13 +228,67 @@ unit() { sed -n "s|^$1=||p" "$PROJECT_HOME/.config/systemd/user/$2.service"; }
 
 @test "a service can change how systemd runs it" {
   start "$(hook '{ session.services.web = { script = "true"; after = [ "db.service" ]; wantedBy = [ "x.target" ];
-    serviceConfig = { Restart = "always"; WorkingDirectory = "/workspace"; }; }; }' "")"
+    serviceConfig = { Restart = "always"; RestartSec = "9s"; WorkingDirectory = "/workspace"; }; }; }' "")"
   assert_equal "$(unit After web)" db.service
   assert_equal "$(unit Restart web)" always
+  assert_equal "$(unit RestartSec web)" 9s
   assert_equal "$(unit WorkingDirectory web)" /workspace
   run in_home
   assert_output "./.config/systemd/user/web.service
 ./.config/systemd/user/x.target.wants/web.service"
+}
+
+@test "a service with a schedule is started by its timer and not with the cage" {
+  start "$(hook '{ session.services.backup = { script = "true"; startAt = "daily"; }; }' "")"
+  run in_home
+  assert_output "./.config/systemd/user/backup.service
+./.config/systemd/user/backup.timer
+./.config/systemd/user/timers.target.wants/backup.timer"
+  assert_equal "$(sed -n 's/^OnCalendar=//p' "$PROJECT_HOME/.config/systemd/user/backup.timer")" daily
+}
+
+@test "what needs a service, and its other names, come and go with it" {
+  start "$(hook '{ session.services.db = { script = "true"; wantedBy = [ ]; requiredBy = [ "web.service" ];
+    upheldBy = [ "x.target" ]; aliases = [ "database.service" ]; }; }' "")"
+  run in_home
+  assert_output "./.config/systemd/user/database.service
+./.config/systemd/user/db.service
+./.config/systemd/user/web.service.requires/db.service
+./.config/systemd/user/x.target.upholds/db.service"
+  start "$(hook '{ }' "")"
+  run in_home
+  assert_output ""
+}
+
+@test "a service systemd would refuse is an error when the shell is built" {
+  run hook '{ session.services.web = { script = "true"; serviceConfig = { Type = "oneshot"; Restart = "always"; }; }; }' ""
+  assert_failure
+  assert_output --partial "isn't allowed for Type=oneshot services"
+  assert_output --partial "session.services.web: systemd does not take this unit"
+  run hook '{ session.services.web = { script = "true"; serviceConfig.Restrt = "always"; }; }' ""
+  assert_failure
+  assert_output --partial "Unknown key 'Restrt'"
+  run hook '{ session.services.web = { script = "true"; startAt = "dayly"; }; }' ""
+  assert_failure
+  assert_output --partial "dayly"
+}
+
+@test "a service may run a program that only the cage has, or be off" {
+  run hook '{ session.services = { web.serviceConfig.ExecStart = "/workspace/bin/web"; off.enable = false; }; }' ""
+  assert_success
+}
+
+@test "a service name systemd or a shell could misread is refused" {
+  for name in 'my web' 'a$(id)' 'w@' ""; do
+    run hook "{ session.services.\"$name\".script = \"true\"; }" ""
+    assert_failure
+    assert_output --partial "a name has only letters, digits, and the characters _ . -"
+  done
+}
+
+@test "a project with a service still has its shell on a Mac" {
+  SYSTEM=aarch64-darwin run hook '{ session.services.web.script = "true"; }' ""
+  assert_success
 }
 
 @test "a dropped service is gone after the next start" {

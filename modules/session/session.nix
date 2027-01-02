@@ -14,20 +14,68 @@ in
       shared = import ../ai/_shared.nix { inherit lib; };
       chosen = kind: files: lib.filterAttrs (name: _: config.ai.${kind}.${name}.enable or false) files;
 
-      # NixOS turns the services into units: its options, checks and escaping, and no system is built.
+      # NixOS turns the services into units: its options and escaping, and no system is built.
       units =
         (pkgs.nixos {
-          systemd.user.services = lib.mapAttrs (_: service: _: {
-            imports = [ service ];
-            wantedBy = lib.mkDefault [ "default.target" ];
-            serviceConfig = {
-              Restart = lib.mkDefault "on-failure";
-              RestartSec = lib.mkDefault 5;
-              WorkingDirectory = lib.mkDefault "%h";
-            };
-          }) config.session.services;
+          systemd.user.services = lib.mapAttrs (
+            _: service:
+            { config, ... }:
+            {
+              imports = [ service ];
+              # One with a schedule is started by its timer.
+              wantedBy = lib.mkIf (config.startAt == [ ]) (lib.mkDefault [ "default.target" ]);
+              serviceConfig = {
+                Restart = lib.mkDefault "on-failure";
+                RestartSec = lib.mkDefault 5;
+                WorkingDirectory = lib.mkDefault "%h";
+              };
+            }
+          ) config.session.services;
         }).config.systemd.user.units;
       serviceNames = builtins.attrNames config.session.services;
+
+      # Where systemd looks for the units of a service, and for what wants them, as NixOS lays them out.
+      unitFiles =
+        name:
+        let
+          own = lib.filterAttrs (file: _: file == "${name}.service" || file == "${name}.timer") units;
+          enabled = builtins.attrNames (lib.filterAttrs (_: unit: unit.enable) own);
+          # systemd refuses some units only when it starts them, where nobody looks. So it checks them here.
+          checked = pkgs.runCommand "units-${name}" { nativeBuildInputs = [ pkgs.systemd ]; } ''
+            mkdir $out
+            ln -s ${toString (lib.mapAttrsToList (file: unit: "${unit.unit}/${file}") own)} $out
+            export XDG_RUNTIME_DIR=$TMPDIR HOME=$TMPDIR
+            cd $out
+            for unit in ${toString enabled}; do
+              systemd-analyze --user --man=no --generators=no --recursive-errors=no verify $PWD/$unit 2>&1 || true
+            done > $TMPDIR/problems
+            # A program outside the store is not here, but may be in the cage.
+            if grep -v 'is not executable: No such file' $TMPDIR/problems; then
+              echo 'session.services.${name}: systemd does not take this unit'
+              exit 1
+            fi >&2
+          '';
+          links =
+            file: unit:
+            let
+              under = kind: map (target: "${target}.${kind}/${file}");
+            in
+            [ file ]
+            ++ unit.aliases
+            ++ under "wants" unit.wantedBy
+            ++ under "requires" unit.requiredBy
+            ++ under "upholds" unit.upheldBy;
+        in
+        lib.throwIf (builtins.match "[a-zA-Z0-9_.-]+" name == null)
+          "session.services.\"${name}\": a name has only letters, digits, and the characters _ . -"
+          lib.concatMapAttrs
+          (
+            file: unit:
+            lib.genAttrs' (links file unit) (
+              link: lib.nameValuePair ".config/systemd/user/${link}" "${checked}/${file}"
+            )
+          )
+          own;
 
       files =
         lib.optionalAttrs (vscode != null && vscode.extensions != [ ]) {
@@ -42,16 +90,9 @@ in
         // lib.mapAttrs' (name: lib.nameValuePair ".claude/agents/${name}.md") (
           chosen "agents" shared.agents
         )
-        // lib.mergeAttrsList (
-          map (
-            name:
-            let
-              unit = units."${name}.service";
-            in
-            lib.genAttrs' ([ "" ] ++ map (target: "${target}.wants/") unit.wantedBy) (
-              dir: lib.nameValuePair ".config/systemd/user/${dir}${name}.service" "${unit.unit}/${name}.service"
-            )
-          ) serviceNames
+        # There is no systemd to run them on a Mac, and none to build them with.
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
+          lib.mergeAttrsList (map unitFiles serviceNames)
         );
 
       place = pkgs.writeShellApplication {

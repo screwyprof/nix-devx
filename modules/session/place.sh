@@ -12,7 +12,7 @@ from_project() { [[ $(readlink "$1") == /nix/store/*-project-files/* ]]; }
 from_home_manager() { [[ $(readlink "$1") == /nix/store/*-home-manager-files/* ]]; }
 
 for dir in "$HOME"/{.vscode-server,.vscode-server/data/Machine,.claude/skills,.claude/agents} \
-  "$HOME"/.config/systemd/user{,/*.wants}; do
+  "$HOME"/.config/systemd/user{,/*.wants,/*.requires,/*.upholds}; do
   for link in "$dir"/*; do
     if from_project "$link" && [[ " ${wanted[*]} " != *" ${link#"$HOME"/} "* ]]; then
       rm -f "$link" || failed=1
