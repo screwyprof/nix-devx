@@ -2,8 +2,8 @@
 
 # --no-update-lock-file: a lock that does not match its flake.nix fails instead of being resolved in memory.
 #
-# What devbox reads from every session flake under devbox/: a shell, and a home that IS a derivation. Evaluated
-# only: the homes are aarch64-linux.
+# What devbox reads from every session flake under devbox/: a shell, and from the few that run services a home that IS
+# a derivation. Evaluated only: both are aarch64-linux.
 
 bats_require_minimum_version 1.5.0
 
@@ -18,39 +18,72 @@ drv_path() {
   nix eval --no-update-lock-file --raw "path:$DEVBOX/$1#$2.drvPath"
 }
 
-@test "every session flake has a shell and an activatable home" {
-  flakes=("$DEVBOX"/*/flake.nix "$DEVBOX"/templates/*/flake.nix)
-  assert [ -e "${flakes[0]}" ]
+# These run services, which only a home can hold so far. They still extend the operator's.
+WITH_HOME=(ci-runner devbox-agentic)
 
-  for flake in "${flakes[@]}"; do
-    name="${flake#"$DEVBOX/"}"
-    name="${name%/flake.nix}"
+has_home() { [[ " ${WITH_HOME[*]} " == *" $1 "* ]]; }
+
+# names -> every session flake, as a path under devbox/
+names() {
+  local flake
+  for flake in "$DEVBOX"/*/flake.nix "$DEVBOX"/templates/*/flake.nix; do
+    flake="${flake#"$DEVBOX/"}"
+    echo "${flake%/flake.nix}"
+  done
+}
+
+@test "every session flake has a shell" {
+  for name in $(names); do
     run --separate-stderr drv_path "$name" devShells.aarch64-linux.default
     assert_success
     assert_output --partial -nix-shell.drv
+  done
+}
+
+@test "a session flake that runs services has an activatable home" {
+  for name in "${WITH_HOME[@]}"; do
     run --separate-stderr drv_path "$name" devbox.aarch64-linux.home
     assert_success
     assert_output --partial -home-manager-generation.drv
   done
 }
 
-@test "all session flakes share one lock" {
-  locks=("$DEVBOX"/*/flake.lock "$DEVBOX"/templates/*/flake.lock)
-  assert [ -e "${locks[1]}" ]
-
-  for lock in "${locks[@]}"; do
-    run cmp "${locks[0]}" "$lock"
+# A home of its own would take the place of the operator's. The extensions, settings, skills and agents come with the
+# shell, and without the session module nothing says they are missing.
+@test "every other session flake leaves the home to the operator and places its files itself" {
+  for name in $(names); do
+    has_home "$name" && continue
+    run drv_path "$name" devbox.aarch64-linux.home
+    assert_failure
+    assert_output --partial 'does not provide attribute'
+    run --separate-stderr nix eval --no-update-lock-file --raw \
+      "path:$DEVBOX/$name#devShells.aarch64-linux.default.shellHook"
     assert_success
+    assert_output --partial /bin/place-project-files
+    run jq -e '.nodes.root.inputs | has("operator")' "$DEVBOX/$name/flake.lock"
+    assert_output false
+  done
+}
+
+# One lock for those with a home and one for the others, which have fewer inputs. Both with the same tools.
+@test "session flakes share their locks" {
+  with="$DEVBOX/${WITH_HOME[0]}/flake.lock"
+  without="$DEVBOX/templates/nix/flake.lock"
+  for name in $(names); do
+    if has_home "$name"; then shared=$with; else shared=$without; fi
+    run cmp "$shared" "$DEVBOX/$name/flake.lock"
+    assert_success
+  done
+  for input in nixpkgs flake-parts; do
+    assert_equal "$(jq -r ".nodes[\"$input\"].locked.rev" "$with")" "$(jq -r ".nodes[\"$input\"].locked.rev" "$without")"
   done
 }
 
 # Without these lines the choice does nothing, and nothing says so.
-@test "every session flake with Claude installs the shared skills and agents" {
-  run grep -rl --include=flake.nix 'ai\.claude\.enable = true;' "$DEVBOX"
-  assert_success
-
-  for flake in "${lines[@]}"; do
-    run cat "$flake"
+@test "a session flake with a home and Claude installs the shared skills and agents" {
+  for name in "${WITH_HOME[@]}"; do
+    run cat "$DEVBOX/$name/flake.nix"
+    [[ "$output" == *"ai.claude.enable = true;"* ]] || continue
     assert_line --regexp '^ *imports = \[ inputs\.nix-devx\.homeModules\.ai \];$'
     assert_line --regexp '^ *ai = \{ inherit \(config\.ai\) skills agents; \};$'
   done
