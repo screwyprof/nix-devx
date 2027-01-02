@@ -47,13 +47,15 @@ in
             export XDG_RUNTIME_DIR=$TMPDIR HOME=$TMPDIR
             cd $out
             for unit in ${toString enabled}; do
-              systemd-analyze --user --man=no --generators=no --recursive-errors=no verify $PWD/$unit 2>&1 || true
-            done > $TMPDIR/problems
-            # A program outside the store is not here, but may be in the cage.
-            if grep -v 'is not executable: No such file' $TMPDIR/problems; then
-              echo 'session.services.${name}: systemd does not take this unit'
-              exit 1
-            fi >&2
+              # Only what it says about this unit, not about the machine that builds it. A program outside the store is
+              # not here, but may be in the cage.
+              { systemd-analyze --user --man=no --generators=no --recursive-errors=no verify $PWD/$unit 2>&1 || true; } |
+                awk -v unit=$unit '
+                  /is not executable: No such file/ && !/Command \/nix\/store\// { next }
+                  index($0, unit) { print; bad = 1 }
+                  END { exit bad }
+                ' >&2 || { echo 'session.services.${name}: systemd complains about this unit' >&2; exit 1; }
+            done
           '';
           links =
             file: unit:

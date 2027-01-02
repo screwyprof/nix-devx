@@ -264,13 +264,16 @@ unit() { sed -n "s|^$1=||p" "$PROJECT_HOME/.config/systemd/user/$2.service"; }
   run hook '{ session.services.web = { script = "true"; serviceConfig = { Type = "oneshot"; Restart = "always"; }; }; }' ""
   assert_failure
   assert_output --partial "isn't allowed for Type=oneshot services"
-  assert_output --partial "session.services.web: systemd does not take this unit"
+  assert_output --partial "session.services.web: systemd complains about this unit"
   run hook '{ session.services.web = { script = "true"; serviceConfig.Restrt = "always"; }; }' ""
   assert_failure
   assert_output --partial "Unknown key 'Restrt'"
   run hook '{ session.services.web = { script = "true"; startAt = "dayly"; }; }' ""
   assert_failure
   assert_output --partial "dayly"
+  run hook '{ session.services.web.serviceConfig.ExecStart = "${pkgs.hello}/bin/helo"; }' ""
+  assert_failure
+  assert_output --partial "/bin/helo is not executable"
 }
 
 @test "a service may run a program that only the cage has, or be off" {
