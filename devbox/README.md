@@ -1,26 +1,43 @@
 # devbox session flakes
 
-**Personal, not reusable.** These extend one operator's `nix-config`, so they are of no use to anyone else and nothing
-in `nix-devx` may depend on them. For a starting point anyone can use, see [`templates/`](../docs/templates.md).
+**Personal, not reusable.** These are one operator's projects, and nothing in `nix-devx` may depend on them. For a
+starting point anyone can use, see [`templates/`](../docs/templates.md).
 
-A devbox project can point its `session_flake` at a directory holding a flake that declares the
-project's home:
+A session flake says what one project brings: its tools, its VS Code extensions and settings, its skills and agents.
+It knows nothing about the operator's `nix-config`. devbox puts two things together at `up`:
+
+- **The home** is the operator's, from the config the node points at (`devbox vm operator-flake`).
+- **What the project brings** is linked into that home by the project's own shell: `config.session.devShell` in
+  `devShells.default`. It does so only when devbox starts the project, so `nix develop` elsewhere changes no home.
+
+To change something for one project, set it in its session flake. To change the home itself for one project, add
+`devbox-cage@<name>` or `devbox-native@<name>` in `nix-config`.
+
+## With a home of its own
+
+`ci-runner` and `devbox-agentic` run services, and only a home can hold those so far. They extend the operator's home
+and declare the result:
 
 ```
-flake.devbox.<system>.home = <operator home>.extendModules { modules = [ … ]; }).activationPackage;
+flake.devbox.<system>.home = (<operator home>.extendModules { modules = [ … ]; }).activationPackage;
 ```
 
-devbox builds that attribute at every `up`, activates it in the cage, and plants a node-side
-gcroot for it (`cage-home-<slug>`). That gcroot is why a session flake belongs in a repo rather than
+devbox builds that attribute at every `up`, activates it instead of the operator's home, and for a cage plants a
+node-side gcroot for it (`cage-home-<slug>`). That gcroot is why a session flake belongs in a repo rather than
 in a script: **a cage cannot root its own closure**, so anything it installs by hand is collectable,
 and a `nix-collect-garbage` turns it into `203/EXEC` at the next start.
-
-They live here so that all of them are versioned in one place, and not in `nix-config` because a session flake
-configures a *project's* environment, not a *machine's*.
 
 `devbox.<system>.home` must **be** the derivation — `.activationPackage`, not the home-manager
 configuration attrset. Handing over the attrset fails with
 `'devbox.<system>.home.type' is not a string but a set`, and `up` only warns.
+
+The `operator` revision in such a flake is only the default: when the node has its own operator ref, `up` builds with
+that one.
+
+## Where they live
+
+They live here so that all of them are versioned in one place, and not in `nix-config` because a session flake
+configures a *project's* environment, not a *machine's*.
 
 ## Using one
 
@@ -37,8 +54,7 @@ git add .    # nix does not see untracked files
 
 Edit it to fit the project and commit it. Then, in the flake's directory, copy it into the project's `session/` tree
 on the node and point the project at it. `--flake` takes an absolute path and is **persisted**, so a later bare `up`
-reuses it — there is no manifest to hand-edit. The `operator` revision in the flake is only the default: when the node
-has its own operator ref, `up` builds with that one.
+reuses it — there is no manifest to hand-edit.
 
 ```
 sudo mkdir -p /work/projects/<name>/session
@@ -56,8 +72,8 @@ The `session/` tree is `root:root` on the node and reaches the cage **read-only*
 change it. That is also why this is a copy rather than a checkout: nothing in the cage can `git pull`
 into a read-only bind, so updating it is a node-side act.
 
-All session flakes share one lock, so that every project gets the same tool versions, and a test enforces it. To
-update, run `nix flake update` in one of them and copy its `flake.lock` to the others.
+The two with a home share one lock and all the others another, with the same tool versions in both, and a test enforces
+it. To update, run `nix flake update` in one flake of each group and copy its `flake.lock` to the rest of the group.
 
 Every flake that enables Claude also installs the [shared skills and the reviewer agent](../docs/skills.md).
 Some of the skills come only with a language. To leave one out, set for example `ai.skills.audit.enable = false;` next

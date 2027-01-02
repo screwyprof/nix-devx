@@ -11,13 +11,6 @@
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-    # The operator's home, which this flake extends. It follows our inputs so one nixpkgs serves both.
-    operator = {
-      url = "github:screwyprof/nix-config/3c73c53efe3ac2c003c5015d21ccc8cec4d81de6";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
-      inputs.import-tree.follows = "nix-devx/import-tree";
-    };
     # By remote, not by path: the installed copy has no checkout around it.
     nix-devx = {
       url = "github:screwyprof/nix-devx";
@@ -28,60 +21,42 @@
 
   outputs =
     inputs@{ flake-parts, ... }:
-    flake-parts.lib.mkFlake { inherit inputs; } (
-      { withSystem, ... }:
-      {
-        systems = [ "aarch64-linux" ];
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [ "aarch64-linux" ];
 
-        imports = [
-          inputs.nix-devx.flakeModules.languages-nix
-          inputs.nix-devx.flakeModules.languages-rust
-          inputs.nix-devx.flakeModules.ai-claude
-          inputs.nix-devx.flakeModules.editors-vscode
-        ];
+      imports = [
+        inputs.nix-devx.flakeModules.languages-nix
+        inputs.nix-devx.flakeModules.languages-rust
+        inputs.nix-devx.flakeModules.ai-claude
+        inputs.nix-devx.flakeModules.editors-vscode
+        inputs.nix-devx.flakeModules.session
+      ];
 
-        perSystem =
-          {
-            config,
-            pkgs,
-            system,
-            ...
-          }:
-          {
-            # Some of the VS Code extensions are unfree.
-            _module.args.pkgs = import inputs.nixpkgs {
-              inherit system;
-              config.allowUnfree = true;
-            };
-
-            languages.nix.enable = true;
-            languages.rust.enable = true;
-            ai.claude.enable = true;
-
-            devShells.default = pkgs.mkShell { };
+      perSystem =
+        {
+          config,
+          pkgs,
+          system,
+          ...
+        }:
+        {
+          # Some of the VS Code extensions are unfree.
+          _module.args.pkgs = import inputs.nixpkgs {
+            inherit system;
+            config.allowUnfree = true;
           };
 
-        # devbox is a native project, so it extends the operator's native home.
-        flake.devbox.aarch64-linux.home = withSystem "aarch64-linux" (
-          { config, ... }:
-          ((inputs.operator.lib.nativeProjectHomeConfig { project = "devbox"; }).extendModules {
-            modules = [
-              {
-                imports = [ inputs.nix-devx.homeModules.ai ];
-                ai = { inherit (config.ai) skills agents; };
+          languages.nix.enable = true;
+          languages.rust.enable = true;
+          ai.claude.enable = true;
+          editors.vscode.settings = {
+            "editor.formatOnSave" = true; # the pre-commit hook rejects unformatted code
+            "files.watcherExclude"."**/target/**" = true; # several GB
+            # Not set: `rust-analyzer.cargo.targetDir`. It stops rust-analyzer and cargo blocking each other, at the
+            # cost of a second target directory under a quota already hit.
+          };
 
-                editors.vscode.enable = true;
-                editors.vscode.extensions = config.editors.vscode.extensions;
-                editors.vscode.settings = config.editors.vscode.settings // {
-                  "editor.formatOnSave" = true; # the pre-commit hook rejects unformatted code
-                  "files.watcherExclude"."**/target/**" = true; # several GB
-                  # Not set: `rust-analyzer.cargo.targetDir`. It stops rust-analyzer and cargo blocking each other, at the
-                  # cost of a second target directory under a quota already hit.
-                };
-              }
-            ];
-          }).activationPackage
-        );
-      }
-    );
+          devShells.default = pkgs.mkShell { inputsFrom = [ config.session.devShell ]; };
+        };
+    };
 }
