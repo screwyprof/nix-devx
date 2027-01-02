@@ -263,6 +263,7 @@ the other modules declare, so the flake needs no home-manager and does not have 
 
 - the VS Code extensions and settings of `editors-vscode`
 - the skills and agents of `ai-claude`
+- the services declared below
 
 ```nix
 imports = with inputs.nix-devx.flakeModules; [ session languages-rust editors-vscode ai-claude ];
@@ -270,6 +271,11 @@ imports = with inputs.nix-devx.flakeModules; [ session languages-rust editors-vs
 perSystem = { config, pkgs, ... }: {
   languages.rust.enable = true;
   ai.claude.enable = true;
+
+  session.services.web = {
+    path = [ pkgs.my-server ];
+    script = "exec my-server --port 8000";
+  };
 
   devShells.default = pkgs.mkShell {
     inputsFrom = [
@@ -281,6 +287,10 @@ perSystem = { config, pkgs, ... }: {
 };
 ```
 
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `session.services.<name>` | attribute set | `{ }` | A program that runs as long as the project's cage does |
+
 **Provides:** `session.devShell`
 
 - **When:** only when devbox starts the shell, which it marks with the variable `DEVBOX_SESSION_START`. `nix develop` on
@@ -290,6 +300,13 @@ perSystem = { config, pkgs, ... }: {
   first remove the `.vscode-server/extensions` directory and `.vscode-server/data/Machine/settings.json`.
 - **Links from home-manager** are replaced, because a project may have used it before. So do not let a home-manager home
   place the same files, with `homeModules.editors-vscode` or `homeModules.ai`: its next activation would fail.
+- **Services** take the options of NixOS's
+  [`systemd.user.services.<name>`](https://search.nixos.org/options?channel=unstable&query=systemd.user.services): `script`,
+  `path`, `environment`, `after`, `serviceConfig` and the rest. The flake only describes them, and the cage's own systemd
+  runs them. Unless told otherwise, one starts with the cage, in the home directory, and again after a crash. A change is
+  used after the cage's next start.
+- **A service does not see** the shell's packages or variables. Delivered secrets are in `/run/devbox/secrets.env`.
+- **A native project** has no systemd of its own, so its services do not run, and the shell says so.
 
 The Claude extension is unfree, so `pkgs` needs `allowUnfree`.
 

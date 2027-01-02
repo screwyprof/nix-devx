@@ -199,3 +199,55 @@ in_home() { (cd "$PROJECT_HOME" && find . ! -type d | sort); }
   run in_home
   assert_output ""
 }
+
+# unit <key> <service>: the values of a key in a service's unit.
+unit() { sed -n "s|^$1=||p" "$PROJECT_HOME/.config/systemd/user/$2.service"; }
+
+@test "a service starts with the cage and restarts after a crash" {
+  start "$(hook '{ session.services.web = { script = "echo \"from $(hello | tr H h)\""; path = [ pkgs.hello ]; }; }' "")"
+  run in_home
+  assert_output "./.config/systemd/user/default.target.wants/web.service
+./.config/systemd/user/web.service"
+  assert_equal "$(unit Restart web)" on-failure
+  assert_equal "$(unit RestartSec web)" 5
+  assert_equal "$(unit WorkingDirectory web)" %h
+  run env -i "$(unit Environment web | tr -d '"' | grep ^PATH=)" $(unit ExecStart web)
+  assert_output "from hello, world!"
+}
+
+# systemd takes the name of a unit from the file a link ends at.
+@test "the file behind a service has the service's name" {
+  start "$(hook '{ session.services.web.script = "true"; }' "")"
+  for link in web.service default.target.wants/web.service; do
+    assert_equal "$(basename "$(readlink -f "$PROJECT_HOME/.config/systemd/user/$link")")" web.service
+  done
+}
+
+@test "a service can change how systemd runs it" {
+  start "$(hook '{ session.services.web = { script = "true"; after = [ "db.service" ]; wantedBy = [ "x.target" ];
+    serviceConfig = { Restart = "always"; WorkingDirectory = "/workspace"; }; }; }' "")"
+  assert_equal "$(unit After web)" db.service
+  assert_equal "$(unit Restart web)" always
+  assert_equal "$(unit WorkingDirectory web)" /workspace
+  run in_home
+  assert_output "./.config/systemd/user/web.service
+./.config/systemd/user/x.target.wants/web.service"
+}
+
+@test "a dropped service is gone after the next start" {
+  start "$(hook '{ session.services = { db.script = "true"; web = { script = "true"; wantedBy = [ "x.target" ]; }; }; }' "")"
+  start "$(hook '{ session.services.db.script = "true"; }' "")"
+  run in_home
+  assert_output "./.config/systemd/user/db.service
+./.config/systemd/user/default.target.wants/db.service"
+}
+
+@test "a native project, and no other, says that its services do not start" {
+  hook=$(hook '{ session.services.web.script = "true"; }' "")
+  run --separate-stderr start "$hook" DEVBOX_SUBSTRATE=native
+  assert_success
+  assert_equal "$stderr" "session: services start only in a cage, so this project's do not run: web"
+  run --separate-stderr start "$hook"
+  assert_success
+  assert_equal "$stderr" ""
+}
