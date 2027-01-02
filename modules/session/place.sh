@@ -11,14 +11,15 @@ from_project() { [[ $(readlink "$1") == /nix/store/*-project-files/* ]]; }
 # What home-manager placed before the project brought the file itself, and a cage kept.
 from_home_manager() { [[ $(readlink "$1") == /nix/store/*-home-manager-files/* ]]; }
 
-for dir in .vscode-server .vscode-server/data/Machine .claude/skills .claude/agents; do
-  for link in "$HOME/$dir"/*; do
+for dir in "$HOME"/{.vscode-server,.vscode-server/data/Machine,.claude/skills,.claude/agents} \
+  "$HOME"/.config/systemd/user{,/*.wants,/*.requires,/*.upholds}; do
+  for link in "$dir"/*; do
     if from_project "$link" && [[ " ${wanted[*]} " != *" ${link#"$HOME"/} "* ]]; then
       rm -f "$link" || failed=1
     fi
   done
   # Left by a shell that was killed halfway, see below.
-  for new in "$HOME/$dir"/.new.*; do
+  for new in "$dir"/.new.*; do
     if from_project "$new" && ! kill -0 "${new##*.}" 2> /dev/null; then
       rm -f "$new" || failed=1
     fi
