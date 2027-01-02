@@ -48,6 +48,8 @@ in
         # develop` on this flake would put the files into whatever home it is called from.
         shellHook = ''
           if [ -n "''${DEVBOX_SESSION_START:-}" ]; then
+            # Not for a shell of another project opened inside this one.
+            unset DEVBOX_SESSION_START
             ${lib.getExe place} ${pkgs.linkFarm "project-files" files} ${
               pkgs.writeText "project-targets" (
                 lib.concatMapStrings (target: "${target}\n") (builtins.attrNames files)

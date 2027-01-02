@@ -17,6 +17,12 @@ for dir in .vscode-server .vscode-server/data/Machine .claude/skills .claude/age
       rm -f "$link" || failed=1
     fi
   done
+  # Left by a shell that was killed halfway, see below.
+  for new in "$HOME/$dir"/.new.*; do
+    if from_project "$new" && ! kill -0 "${new##*.}" 2> /dev/null; then
+      rm -f "$new" || failed=1
+    fi
+  done
 done
 
 for target in "${wanted[@]}"; do

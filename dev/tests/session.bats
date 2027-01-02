@@ -40,10 +40,11 @@ hook() {
 BARE='editors.vscode.direnv.enable = false; editors.vscode.errorlens.enable = false;'
 
 # start <hook> [<variable=value>...]: what devbox does when it starts the project.
+# Its input is /dev/null because bash sources a bashrc when that is a socket.
 start() {
   local hook=$1
   shift
-  env -i HOME="$PROJECT_HOME" PATH=/nowhere "$@" "$BASH" -euc 'DEVBOX_SESSION_START=1; . "$1"; echo "shell goes on"' - "$hook"
+  env -i HOME="$PROJECT_HOME" PATH=/nowhere "$@" "$BASH" -euc 'DEVBOX_SESSION_START=1; . "$1"; echo "shell goes on"' - "$hook" < /dev/null
 }
 
 in_home() { (cd "$PROJECT_HOME" && find . ! -type d | sort); }
@@ -77,11 +78,34 @@ in_home() { (cd "$PROJECT_HOME" && find . ! -type d | sort); }
 
 @test "nothing is placed unless devbox starts the shell" {
   hook=$(hook "{ $BARE ai.claude.enable = true; }")
-  run env -i HOME="$PROJECT_HOME" PATH=/nowhere DEVBOX_SESSION=other "$BASH" -euc '. "$1"; echo "shell goes on"' - "$hook"
+  run env -i HOME="$PROJECT_HOME" PATH=/nowhere DEVBOX_SESSION=other "$BASH" -euc '. "$1"; echo "shell goes on"' - "$hook" < /dev/null
   assert_success
   assert_output "shell goes on"
   run in_home
   assert_output ""
+}
+
+@test "another project's shell, opened inside this one, changes nothing here" {
+  mine=$(hook "{ $BARE editors.vscode.settings.a = 1; }")
+  other=$(hook "{ $BARE editors.vscode.settings.a = 2; }")
+  run env -i HOME="$PROJECT_HOME" PATH=/nowhere DEVBOX_SESSION_START=1 "$BASH" -euc '. "$1"; "$BASH" -euc ". $2"' \
+    - "$mine" "$other" < /dev/null
+  assert_success
+  run cat "$PROJECT_HOME/.vscode-server/data/Machine/settings.json"
+  assert_output '{"a":1}'
+}
+
+@test "what a killed shell left half done is cleaned up, and a running one's work is not" {
+  hook=$(hook "{ $BARE ai.claude.enable = true; }")
+  start "$hook"
+  true & dead=$!
+  wait "$dead"
+  for pid in "$dead" "$$"; do
+    ln -s "$(readlink "$PROJECT_HOME/.claude/skills/audit")" "$PROJECT_HOME/.claude/skills/.new.$pid"
+  done
+  start "$hook"
+  assert [ ! -L "$PROJECT_HOME/.claude/skills/.new.$dead" ]
+  assert [ -L "$PROJECT_HOME/.claude/skills/.new.$$" ]
 }
 
 @test "what the project drops leaves the home, and nothing else does" {
