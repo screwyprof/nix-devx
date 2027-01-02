@@ -41,4 +41,5 @@ To move to another release:
    `https://downloads.claude.ai/claude-code-releases/<version>/manifest.zst.json.sig`.
 5. In `nix develop`, run `dev/claude-release.sh` and `bats dev/tests/claude.bats dev/tests/claude-release.bats`.
 6. The flakes in `devbox/` lock a published `nix-devx`, so they follow after the merge: run
-   `nix flake update nix-devx` in one of them and copy its `flake.lock` to the others.
+   `nix flake update nix-devx` in one flake of each [lock group](../devbox/README.md#using-one) and copy its
+   `flake.lock` to the rest of the group.

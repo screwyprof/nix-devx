@@ -60,6 +60,9 @@ names() {
       "path:$DEVBOX/$name#devShells.aarch64-linux.default.shellHook"
     assert_success
     assert_output --partial /bin/place-project-files
+    # Without an editor the session module places no extensions or settings, and says nothing.
+    run cat "$DEVBOX/$name/flake.nix"
+    assert_line --regexp '^ *inputs\.nix-devx\.flakeModules\.editors-vscode$'
     run jq -e '.nodes.root.inputs | has("operator")' "$DEVBOX/$name/flake.lock"
     assert_output false
   done
@@ -74,19 +77,22 @@ names() {
     run cmp "$shared" "$DEVBOX/$name/flake.lock"
     assert_success
   done
-  for input in nixpkgs flake-parts; do
+  for input in nixpkgs flake-parts nixpkgs-claude nixpkgs-vscode; do
     assert_equal "$(jq -r ".nodes[\"$input\"].locked.rev" "$with")" "$(jq -r ".nodes[\"$input\"].locked.rev" "$without")"
   done
 }
 
 # Without these lines the choice does nothing, and nothing says so.
 @test "a session flake with a home and Claude installs the shared skills and agents" {
+  found=0
   for name in "${WITH_HOME[@]}"; do
     run cat "$DEVBOX/$name/flake.nix"
     [[ "$output" == *"ai.claude.enable = true;"* ]] || continue
+    found=1
     assert_line --regexp '^ *imports = \[ inputs\.nix-devx\.homeModules\.ai \];$'
     assert_line --regexp '^ *ai = \{ inherit \(config\.ai\) skills agents; \};$'
   done
+  assert_equal "$found" 1
 }
 
 # session <template> -> a session flake made from it, in the current directory
