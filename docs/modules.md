@@ -153,6 +153,15 @@ Scala, direnv). Place it together with the extensions:
 TypeScript (ESLint, Prettier) and Astro have extensions but no language module. Take them from the library:
 `with inputs.nix-devx.lib.vscodeExtensionsFor pkgs; typescript ++ astro`.
 
+To add an extension or change a setting for one project, set it beside the languages. `pkgs` needs `allowUnfree` for some
+extensions:
+
+```nix
+languages.rust.enable = true;
+editors.vscode.extensions = [ (inputs.nix-devx.lib.vscodeCatalog pkgs)."jebbs.plantuml" ];
+editors.vscode.settings."rust-analyzer.check.command" = "check";
+```
+
 The two Go extensions conflict, so a project picks one:
 
 ```nix
@@ -180,6 +189,8 @@ editors.vscode = {
 Several modules can set these options and they merge. Before turning it on in a home VS Code has already connected to,
 remove that home's `.vscode-server/extensions` directory and `.vscode-server/data/Machine/settings.json`: home-manager
 refuses to replace them.
+
+In a devbox project, [`session`](#session) places them without home-manager.
 
 VS Code itself, and the server it needs in such a home, are pinned here too: see [the VS Code version](vscode-release.md).
 
@@ -240,6 +251,47 @@ software development lifecycle.
 | `enable` | bool | false | Enable BMad Method |
 
 **Provides:** `packages.bmad-method`, `ai.bmad-method.devShell`
+
+---
+
+## Session
+
+### session
+
+For the flake of a [devbox](https://github.com/screwyprof/devbox) project. Its shell puts into the project's home what
+the other modules declare, so the flake needs no home-manager and does not have to know whose home it is:
+
+- the VS Code extensions and settings of `editors-vscode`
+- the skills and agents of `ai-claude`
+
+```nix
+imports = with inputs.nix-devx.flakeModules; [ session languages-rust editors-vscode ai-claude ];
+
+perSystem = { config, pkgs, ... }: {
+  languages.rust.enable = true;
+  ai.claude.enable = true;
+
+  devShells.default = pkgs.mkShell {
+    inputsFrom = [
+      config.session.devShell
+      config.languages.rust.devShell
+      config.ai.claude.devShell
+    ];
+  };
+};
+```
+
+**Provides:** `session.devShell`
+
+- **When:** only when devbox starts the shell, which it marks with the variable `DEVBOX_SESSION_START`. `nix develop` on
+  the same flake changes no home.
+- **What the project drops** is gone after the next start.
+- **What is there already** stays, and the shell names what is in its way. So in a home VS Code has connected to before,
+  first remove the `.vscode-server/extensions` directory and `.vscode-server/data/Machine/settings.json`.
+- **Links from home-manager** are replaced, because a project may have used it before. So do not let a home-manager home
+  place the same files, with `homeModules.editors-vscode` or `homeModules.ai`: its next activation would fail.
+
+The Claude extension is unfree, so `pkgs` needs `allowUnfree`.
 
 ---
 

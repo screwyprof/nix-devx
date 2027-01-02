@@ -16,6 +16,7 @@ in
     languages-haskell = import ./languages/haskell.nix;
     languages-scala = import ./languages/scala.nix;
     languages-ocaml = import ./languages/ocaml.nix;
+    session = import ./session/session.nix;
     ai-bmad-method = import ./ai/bmad-method.nix;
     ai-claude = flake-parts-lib.importApply ./ai/_claude.nix { inherit (inputs) nixpkgs-claude; };
     # Editor ADAPTERS: one per editor, mapping this repo's language facts onto that editor's packaging.

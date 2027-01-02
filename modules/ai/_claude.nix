@@ -80,8 +80,8 @@ in
       };
     in
     {
-      # Not under `ai.claude`: the choice, and the format of a skill, are not Claude's. A choice does nothing until a home
-      # takes it, see ./_home.nix.
+      # Not under `ai.claude`: the choice, and the format of a skill, are not Claude's. A choice does nothing until
+      # something installs it: ../session or a home, see ./_home.nix.
       options.ai = { inherit (choice) skills agents; };
 
       options.ai.claude = {
